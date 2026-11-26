@@ -33,7 +33,7 @@ Released `quaqc` features:
 * `tn5.fwd`, `tn5.rev`: override the global Tn5 shift (default 4 each in
   `quaqc` >= 1.7). Applies to all `*.tn5` options.
 
-Development version of `quaqc` (1.7-dev):
+Development version of `quaqc` (1.8-dev):
 
 * `sc`, `sc.tag`, `sc.min.frags`, `sc.dir`, `sc.ext`: write a per-barcode QC
   table for single-cell data.

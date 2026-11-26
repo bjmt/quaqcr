@@ -7,7 +7,7 @@
 #' @param report A \code{quaqc} object.
 #' @param section The \code{quaqc} object subsection to melt. The
 #' \code{"complexity"}, \code{"nucleosome"} and \code{"sequences"} sections
-#' require reports from the development version of \code{quaqc} (1.7-dev),
+#' require reports from the development version of \code{quaqc} (1.8-dev),
 #' and are \code{NA} (or empty, for \code{"sequences"}) for older ones.
 #' @param use.basename Whether to use the [base::basename()] function
 #' on the sample names.
@@ -163,10 +163,11 @@ get_tss_pileup <- function(r, sn, normtss) {
   nRow <- sapply(r, function(x) length(x$filtered$nuclear$tss$pileup$x))
   o <- data.frame(row.names = NULL,
     Sample = rep(sn, times = nRow),
-    Coordinate = NA,
-    Depth = NA
+    Coordinate = rep(NA_real_, sum(nRow)),
+    Depth = rep(NA_real_, sum(nRow))
   )
   for (i in seq_along(r)) {
+    if (nRow[i] == 0) next
     i_i <- seq_len(nRow[i]) + sum(nRow[seq_len(i - 1)])
     o$Coordinate[i_i] <- r[[i]]$filtered$nuclear$tss$pileup$x
     o$Depth[i_i] <- r[[i]]$filtered$nuclear$tss$pileup$y
@@ -201,8 +202,8 @@ get_tss_stats <- function(r, sn) {
   )
   for (i in seq_along(r)) {
     i_i <- (1:nRow) + nRow * (i - 1)
-    o$TSSCount[i_i] <- r[[i]]$filtered$nuclear$tss$stats["n"]
-    o$TES[i_i] <- r[[i]]$filtered$nuclear$tss$stats["tss_enrichment_score"]
+    st <- as.list(r[[i]]$filtered$nuclear$tss$stats)
+    o[i_i, c("TSSCount", "TES")] <- get_nums(st, c("n", "tss_enrichment_score"))
   }
   o
 }
@@ -220,9 +221,8 @@ get_peak_stats <- function(r, sn) {
     i_i <- (1:nRow) + nRow * (i - 1)
     pk <- r[[i]]$filtered$nuclear$peaks
     o$Called[i_i] <- if ("called" %in% names(pk)) as.logical(pk["called"]) else NA
-    o$PeakCount[i_i] <- pk["n"]
-    o$PeakGenomeCov[i_i] <- pk["coverage"]
-    o$FRIP[i_i] <- pk["fraction_of_reads_in_peaks"]
+    o[i_i, c("PeakCount", "PeakGenomeCov", "FRIP")] <-
+      get_nums(as.list(pk), c("n", "coverage", "fraction_of_reads_in_peaks"))
   }
   o
 }

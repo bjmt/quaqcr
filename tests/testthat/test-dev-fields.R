@@ -1,4 +1,4 @@
-test_that("1.7-dev fields are parsed", {
+test_that("1.8-dev fields are parsed", {
   r <- FIXTURE_DEV$reports[[1]]
   expect_true(r$success)
   expect_equal(unname(r$filtered$nuclear$complexity[c("fragments", "distinct")]), c(1493, 1201))
@@ -14,7 +14,7 @@ test_that("1.7-dev fields are parsed", {
   expect_equal(unname(r$params$integer["sc_min_frags"]), 1)
 })
 
-test_that("older reports give NULL for the 1.7-dev fields", {
+test_that("older reports give NULL for the 1.8-dev fields", {
   r <- FIXTURE$reports[[1]]
   expect_null(r$filtered$nuclear$complexity)
   expect_null(r$filtered$nuclear$nucleosome)

@@ -16,7 +16,7 @@ melt_reports(report, section = c("bam_stats", "overview_unfilt",
 
 \item{section}{The \code{quaqc} object subsection to melt. The
 \code{"complexity"}, \code{"nucleosome"} and \code{"sequences"} sections
-require reports from the development version of \code{quaqc} (1.7-dev),
+require reports from the development version of \code{quaqc} (1.8-dev),
 and are \code{NA} (or empty, for \code{"sequences"}) for older ones.}
 
 \item{use.basename}{Whether to use the \code{\link[base:basename]{base::basename()}} function

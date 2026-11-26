@@ -17,7 +17,7 @@ Installation of the quaqcr package has been tested on macOS (R v4.4.1), Windows 
 
 See the [quaqc](https://github.com/bjmt/quaqc) repository
 for installation instructions for quaqc. The quaqcr package does not
-required quaqc to be installed to parse the output JSON
+require quaqc to be installed to parse the output JSON
 reports, though it can be used to execute quaqc from within R.
 
 ## Quick start
@@ -45,10 +45,62 @@ melt_reports(report, "overview_filt")
 melt_reports(report, "nucl_stats")
 melt_reports(report, "nucl_addn")
 melt_reports(report, "peak_stats")
+melt_reports(report, "tss_stats")
+melt_reports(report, "aln_hist", normalize.hist = "proportion")
 melt_reports(report, "frag_hist", normalize.hist = "proportion")
 melt_reports(report, "depth_hist", normalize.hist = "proportion")
 melt_reports(report, "gc_hist", normalize.hist = "proportion")
 melt_reports(report, "tss_pileup", normalize.tss = "bkg")
+```
+
+Reports from the development version of quaqc also include library
+complexity (NRF, PBC1 and PBC2), the fractions of fragments in each
+nucleosome size class, and read counts per sequence:
+
+```R
+melt_reports(report, "complexity")
+melt_reports(report, "nucleosome")
+melt_reports(report, "sequences")
+```
+
+Files written by quaqc alongside its reports can be read back into R,
+with the paths worked out from the report itself:
+
+```R
+report <- quaqc("Sample.bam", peaks = "Peaks.bed", bedgraph = TRUE,
+  call.peaks = TRUE, quant = "counts.tsv")
+read_bedgraph(report)
+read_narrowpeak(report)
+read_quant(report, "counts.tsv")
+```
+
+See `?read_quaqc_output` for the other readers (`read_bed()`,
+`read_qscore()`, `read_fragments()` and `read_barcodes()`), and the `dir`
+and `ext` arguments if the files were written elsewhere.
+
+### Single-cell data
+
+With the development version of quaqc, a per-barcode QC table can be
+written for single-cell ATAC-seq, optionally limited to the barcodes
+called as cells (these must match the BAM exactly, including any "-1"
+suffix):
+
+```R
+report <- quaqc("Sample.bam", peaks = "Peaks.bed", tss = "TSS.bed",
+  sc = TRUE, sc.whitelist = cells)
+bc <- read_barcodes(report)[[1]]
+plot(seq_len(nrow(bc)), bc$fragments, log = "xy", type = "l",
+  xlab = "Barcode rank", ylab = "Passing nuclear fragments")
+```
+
+Here `cells` can be a file or a character vector of barcodes. The same
+can be done directly from a fragments file (such as the one from Cell
+Ranger), where `frags.tn5` restores the fragment sizes so that they are
+comparable with reports from BAMs:
+
+```R
+report <- quaqc("fragments.tsv.gz", frags = TRUE, chrom.sizes = "genome.fa.fai",
+  frags.tn5 = c(4, 5), sc = TRUE)
 ```
 
 ## Citation

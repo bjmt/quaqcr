@@ -34,9 +34,12 @@ multiple list slots, including:
 \item \verb{$genome}: Data about the genome taken from the BAM header.
 \item \verb{$unfiltered}: Basic stats about the total number of reads before filtering.
 \item \verb{$filtered}: Contains the majority of the data output by quaqc.
+\item \verb{$sequences}: Read counts per sequence (development version of quaqc).
+\item \verb{$barcodes}: A summary of the per-barcode table written with
+\code{quaqc --sc} (development version of quaqc).
 }
 
-This final \verb{$filtered} slot itself is broken down into several sub-lists:
+The \verb{$filtered} slot itself is broken down into several sub-lists:
 \itemize{
 \item \verb{$overview}: Average values for several stats such as fragment size.
 \item \verb{$nuclear$stats}: Further breakdown of the previous stats for nuclear reads.
@@ -45,7 +48,14 @@ This final \verb{$filtered} slot itself is broken down into several sub-lists:
 \item \verb{$nuclear$histograms}: Raw histogram data for alignment size, fragment size, GC percent, and read depth.
 \item \verb{$nuclear$peaks}: The number of peaks, the fraction of the effective genome covered by them, and the FRIP score.
 \item \verb{$nuclear$tss}: The read pileup around TSSs as well as the TSS enrichment score.
+\item \verb{$nuclear$complexity}: Library complexity (fragments, distinct fragments,
+NRF, PBC1 and PBC2; development version of quaqc).
+\item \verb{$nuclear$nucleosome}: The fractions of fragments in each nucleosome
+size class (development version of quaqc).
 }
+
+Slots that are not available for a report (e.g. from older versions of
+quaqc) are \code{NULL} or \code{NA}.
 
 Note that the word 'effective' refers to reads which are visible to
 quaqc within target regions or outside blacklisted regions, as well

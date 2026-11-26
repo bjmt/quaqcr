@@ -22,8 +22,11 @@
 #' * `$genome`: Data about the genome taken from the BAM header.
 #' * `$unfiltered`: Basic stats about the total number of reads before filtering.
 #' * `$filtered`: Contains the majority of the data output by quaqc.
+#' * `$sequences`: Read counts per sequence (development version of quaqc).
+#' * `$barcodes`: A summary of the per-barcode table written with
+#'   `quaqc --sc` (development version of quaqc).
 #'
-#' This final `$filtered` slot itself is broken down into several sub-lists:
+#' The `$filtered` slot itself is broken down into several sub-lists:
 #'
 #' * `$overview`: Average values for several stats such as fragment size.
 #' * `$nuclear$stats`: Further breakdown of the previous stats for nuclear reads.
@@ -32,6 +35,13 @@
 #' * `$nuclear$histograms`: Raw histogram data for alignment size, fragment size, GC percent, and read depth.
 #' * `$nuclear$peaks`: The number of peaks, the fraction of the effective genome covered by them, and the FRIP score.
 #' * `$nuclear$tss`: The read pileup around TSSs as well as the TSS enrichment score.
+#' * `$nuclear$complexity`: Library complexity (fragments, distinct fragments,
+#'   NRF, PBC1 and PBC2; development version of quaqc).
+#' * `$nuclear$nucleosome`: The fractions of fragments in each nucleosome
+#'   size class (development version of quaqc).
+#'
+#' Slots that are not available for a report (e.g. from older versions of
+#' quaqc) are \code{NULL} or \code{NA}.
 #' 
 #' Note that the word 'effective' refers to reads which are visible to
 #' quaqc within target regions or outside blacklisted regions, as well
@@ -204,7 +214,7 @@ parse_single_report <- function(report, params.nume, params.logi, params.char = 
     peaks <- if (is.null(report$filtered_read_stats$nuclear$peaks)) NULL else {
       unlist(report$filtered_read_stats$nuclear$peaks)
     }
-    # Added in quaqc 1.7-dev; NULL for reports from older versions.
+    # Added in quaqc 1.8-dev; NULL for reports from older versions.
     lc <- report$filtered_read_stats$nuclear$library_complexity
     complexity <- if (is.null(lc)) NULL else {
       get_nums(lc, c("fragments", "distinct", "nrf", "pbc1", "pbc2"))

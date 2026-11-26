@@ -130,3 +130,14 @@ test_that("normalize.tss options all return numeric Depth values", {
       info = paste("normalize.tss =", norm))
   }
 })
+
+test_that("peak and TSS sections melt for reports without peaks or TSSs", {
+  r <- FIXTURE
+  r$reports[[1]]$filtered$nuclear$peaks <- NULL
+  r$reports[[1]]$filtered$nuclear$tss <- NULL
+  pk <- melt_reports(r, "peak_stats")
+  expect_equal(nrow(pk), 1)
+  expect_true(is.na(pk$FRIP))
+  expect_true(is.na(melt_reports(r, "tss_stats")$TES))
+  expect_equal(nrow(melt_reports(r, "tss_pileup")), 0)
+})
