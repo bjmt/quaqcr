@@ -37,12 +37,15 @@ Development version of `quaqc` (1.7-dev):
 
 * `sc`, `sc.tag`, `sc.min.frags`, `sc.dir`, `sc.ext`: write a per-barcode QC
   table for single-cell data.
+* `sc.whitelist`: only use reads from a set of barcodes, given as a file or a
+  character vector.
 * `frags`, `chrom.sizes`, `frags.tn5`: read fragments files (e.g. from Cell
   Ranger) instead of BAMs. The `read_*()` helpers also find the outputs of
   fragments files.
 * `frags.out`, `frags.out.dir`, `frags.out.ext`: write a fragments file from
   a BAM, read with the new `read_fragments()`.
-* `bedgraph.scale`, `bedgraph.rpm`, `quant.frag` and `mapq.255`.
+* `bedgraph.scale`, `bedgraph.rpm`, `bedgraph.rpm.peaks`, `quant.frag` and
+  `mapq.255`.
 
 ## New output readers
 

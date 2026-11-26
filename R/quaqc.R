@@ -80,7 +80,9 @@
 #' offset (default +4/-4) for the bedGraph. Requires `quaqc` >= 1.2.
 #' @param bedgraph.dir Directory in which to write bedGraphs if not that of
 #' the input BAM.
-#' @param bedgraph.ext Filename extension for bedGraph output files.
+#' @param bedgraph.ext Filename extension for bedGraph output files. With the
+#' development version of `quaqc`, extensions not ending in ".gz" give plain
+#' text files.
 #' @param bed Logical, output a gzipped BED6 of passing reads per sample.
 #' Requires `quaqc` >= 1.4. As of `quaqc` >= 1.7 the file is BGZF, but still
 #' readable with `gzip -dc`/`zcat`.
@@ -90,7 +92,8 @@
 #' `quaqc` >= 1.5.
 #' @param bed.dir Directory in which to write BED files if not that of the
 #' input BAM.
-#' @param bed.ext Filename extension for BED output files.
+#' @param bed.ext Filename extension for BED output files (plain text if not
+#' ending in ".gz" with the development version of `quaqc`).
 #' @param quant File path to write a TSV of per-peak read counts (rows: peaks,
 #' columns: samples). Requires `quaqc` >= 1.5. The peaks themselves are
 #' supplied via `peaks`.
@@ -149,6 +152,8 @@
 #' Requires the development version of `quaqc`.
 #' @param bedgraph.rpm Logical, scale bedGraph values to reads per million
 #' passing nuclear reads. Requires the development version of `quaqc`.
+#' @param bedgraph.rpm.peaks Logical, as `bedgraph.rpm` but per million reads in
+#' `peaks`. Requires the development version of `quaqc`.
 #' @param chrom.sizes With `frags`, a file of sequence names and lengths (a
 #' FASTA index works too). Without it, lengths are taken from the largest
 #' fragment ends.
@@ -160,6 +165,10 @@
 #' @param sc.dir Directory in which to write barcode tables if not that of
 #' the input.
 #' @param sc.ext Filename extension for barcode tables.
+#' @param sc.whitelist Only use reads with these barcodes (e.g. those called as
+#' cells), either a file with one barcode per line or a character vector of
+#' barcodes. Barcodes must match exactly, including any `"-1"` suffix.
+#' Requires the development version of `quaqc`.
 #' @param threads Integer, number of threads. Max one per sample in `quaqc`
 #' <= 1.7; with the development version, extra threads are used for BAM
 #' decompression and output compression.
@@ -219,7 +228,9 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   frags = FALSE, chrom.sizes = NULL, frags.tn5 = NULL,
   frags.out = FALSE, frags.out.dir = NULL, frags.out.ext = NULL,
   mapq.255 = FALSE, quant.frag = FALSE, bedgraph.scale = NULL, bedgraph.rpm = FALSE,
+  bedgraph.rpm.peaks = FALSE,
   sc = FALSE, sc.tag = NULL, sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL,
+  sc.whitelist = NULL,
   threads = NULL, title = NULL, continue = FALSE,
   verbose = 1, timeout = 0, env = character(), stderr.file = "",
   bin = getOption("quaqc.bin")) {
@@ -401,6 +412,21 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   if (mapq.255) args <- c("--mapq-255", args)
   if (quant.frag) args <- c("--quant-frag", args)
   if (bedgraph.rpm) args <- c("--bedGraph-rpm", args)
+  if (bedgraph.rpm.peaks) args <- c("--bedGraph-rpm-peaks", args)
+  if (!is.null(sc.whitelist)) {
+    if (!is.character(sc.whitelist) || !length(sc.whitelist)) {
+      stop("'sc.whitelist' must be a filename or a character vector of barcodes")
+    }
+    if (length(sc.whitelist) == 1 && file.exists(path.expand(sc.whitelist))) {
+      sc.whitelist <- normalizePath(path.expand(sc.whitelist))
+    } else {
+      wl.tmp <- tempfile("whitelist", fileext = ".txt")
+      on.exit(unlink(wl.tmp), add = TRUE)
+      writeLines(sc.whitelist, wl.tmp)
+      sc.whitelist <- wl.tmp
+    }
+    args <- c("--sc-whitelist", sc.whitelist, args)
+  }
   if (!is.null(chrom.sizes)) args <- c("--chrom-sizes", normalizePath(path.expand(chrom.sizes), mustWork = TRUE)[1], args)
   if (sc) args <- c("--sc", args)
   if (!is.null(sc.tag)) args <- c("--sc-tag", as.character(sc.tag)[1], args)

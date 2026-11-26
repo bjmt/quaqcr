@@ -89,12 +89,12 @@ parse_quaqc <- function(json.text) {
     "quant_ins", "quant_tn5", "quant_pn",
     "no_quaqc_reports", "save_as_json", "save_filtered_bam",
     "omit_gc_stats", "omit_depth_stats", "call_peaks", "peaks_qscore", "sc", "frags",
-    "frags_out", "mapq_255", "quant_frag", "bedGraph_rpm",
+    "frags_out", "mapq_255", "quant_frag", "bedGraph_rpm", "bedGraph_rpm_peaks",
     "fast_mode", "low_mem_mode", "lenient_mode", "strict_mode",
     "nfr_mode", "nbr_mode", "footprint_mode", "chip_mode",
     "quit_on_sample_error", "verbose", "very_verbose"
   )
-  char.keys <- c("read_groups_tag", "quant", "sc_tag", "chrom_sizes")
+  char.keys <- c("read_groups_tag", "quant", "sc_tag", "chrom_sizes", "sc_whitelist")
   params.nume <- unlist(json$quaqc_params[intersect(nume.keys, names(json$quaqc_params))])
   params.logi <- unlist(json$quaqc_params[intersect(logi.keys, names(json$quaqc_params))])
   params.char <- unlist(json$quaqc_params[intersect(char.keys, names(json$quaqc_params))])

@@ -46,3 +46,10 @@ test_that("quaqc() rejects a frags.tn5 not of length 2", {
     "'frags.tn5' must be of length 2"
   )
 })
+
+test_that("quaqc() rejects a non-character sc.whitelist", {
+  expect_error(
+    quaqc(bam.files = "x.bam", sc.whitelist = 1:3, bin = "quaqc"),
+    "'sc.whitelist' must be a filename or a character vector"
+  )
+})

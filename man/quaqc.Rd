@@ -27,10 +27,11 @@ quaqc(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   tn5.fwd = NULL, tn5.rev = NULL, frags = FALSE, chrom.sizes = NULL,
   frags.tn5 = NULL, frags.out = FALSE, frags.out.dir = NULL,
   frags.out.ext = NULL, mapq.255 = FALSE, quant.frag = FALSE,
-  bedgraph.scale = NULL, bedgraph.rpm = FALSE, sc = FALSE,
-  sc.tag = NULL, sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL,
-  threads = NULL, title = NULL, continue = FALSE, verbose = 1,
-  timeout = 0, env = character(), stderr.file = "",
+  bedgraph.scale = NULL, bedgraph.rpm = FALSE,
+  bedgraph.rpm.peaks = FALSE, sc = FALSE, sc.tag = NULL,
+  sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL,
+  sc.whitelist = NULL, threads = NULL, title = NULL, continue = FALSE,
+  verbose = 1, timeout = 0, env = character(), stderr.file = "",
   bin = getOption("quaqc.bin"))
 }
 \arguments{
@@ -157,7 +158,9 @@ offset (default +4/-4) for the bedGraph. Requires \code{quaqc} >= 1.2.}
 \item{bedgraph.dir}{Directory in which to write bedGraphs if not that of
 the input BAM.}
 
-\item{bedgraph.ext}{Filename extension for bedGraph output files.}
+\item{bedgraph.ext}{Filename extension for bedGraph output files. With the
+development version of \code{quaqc}, extensions not ending in ".gz" give plain
+text files.}
 
 \item{bed}{Logical, output a gzipped BED6 of passing reads per sample.
 Requires \code{quaqc} >= 1.4. As of \code{quaqc} >= 1.7 the file is BGZF, but still
@@ -172,7 +175,8 @@ of full-length alignments. Requires \code{quaqc} >= 1.4.}
 \item{bed.dir}{Directory in which to write BED files if not that of the
 input BAM.}
 
-\item{bed.ext}{Filename extension for BED output files.}
+\item{bed.ext}{Filename extension for BED output files (plain text if not
+ending in ".gz" with the development version of \code{quaqc}).}
 
 \item{quant}{File path to write a TSV of per-peak read counts (rows: peaks,
 columns: samples). Requires \code{quaqc} >= 1.5. The peaks themselves are
@@ -263,6 +267,9 @@ Requires the development version of \code{quaqc}.}
 \item{bedgraph.rpm}{Logical, scale bedGraph values to reads per million
 passing nuclear reads. Requires the development version of \code{quaqc}.}
 
+\item{bedgraph.rpm.peaks}{Logical, as \code{bedgraph.rpm} but per million reads in
+\code{peaks}. Requires the development version of \code{quaqc}.}
+
 \item{sc}{Logical, write a per-barcode QC table for single-cell data (see
 \code{\link[=read_barcodes]{read_barcodes()}}). Requires the development version of \code{quaqc}.}
 
@@ -275,6 +282,11 @@ to be written (default 1).}
 the input.}
 
 \item{sc.ext}{Filename extension for barcode tables.}
+
+\item{sc.whitelist}{Only use reads with these barcodes (e.g. those called as
+cells), either a file with one barcode per line or a character vector of
+barcodes. Barcodes must match exactly, including any \code{"-1"} suffix.
+Requires the development version of \code{quaqc}.}
 
 \item{threads}{Integer, number of threads. Max one per sample in \code{quaqc}
 <= 1.7; with the development version, extra threads are used for BAM
