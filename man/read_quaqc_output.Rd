@@ -6,6 +6,7 @@
 \alias{read_bed}
 \alias{read_narrowpeak}
 \alias{read_qscore}
+\alias{read_fragments}
 \alias{read_barcodes}
 \alias{read_quant}
 \title{Read quaqc output files associated with a report.}
@@ -19,6 +20,9 @@ read_narrowpeak(report, dir = NULL, ext = ".narrowPeak.gz",
   reader = utils::read.table)
 
 read_qscore(report, dir = NULL, ext = ".qscore.bedGraph.gz",
+  reader = utils::read.table)
+
+read_fragments(report, dir = NULL, ext = ".fragments.tsv.gz",
   reader = utils::read.table)
 
 read_barcodes(report, dir = NULL, ext = ".barcodes.tsv.gz",
@@ -76,6 +80,9 @@ the report.
 \code{score}, \code{strand}, \code{signalValue}, \code{pValue},
 \code{qValue}, \code{peak}).
 \item \code{read_quant}: read directly from the TSV header.
+\item \code{read_fragments}: the fragments file from \code{quaqc --frags-out}, with
+columns \code{chrom}, \code{start}, \code{end}, \code{barcode} and
+\code{count}. Requires the development version of \code{quaqc}.
 \item \code{read_barcodes}: the per-barcode table from \code{quaqc --sc}, read
 directly from its header. Rows are sorted by fragment count, so
 \code{seq_len(nrow(x))} gives each barcode's rank (e.g. for a

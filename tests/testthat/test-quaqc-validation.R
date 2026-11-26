@@ -39,3 +39,10 @@ test_that("quaqc without bam.files returns a character vector of help text", {
   expect_type(result, "character")
   expect_gt(length(result), 0)
 })
+
+test_that("quaqc() rejects a frags.tn5 not of length 2", {
+  expect_error(
+    quaqc(bam.files = "x.bam", frags = TRUE, frags.tn5 = 4, bin = "quaqc"),
+    "'frags.tn5' must be of length 2"
+  )
+})

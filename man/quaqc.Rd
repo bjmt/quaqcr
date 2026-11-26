@@ -25,9 +25,12 @@ quaqc(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   peaks.max.gap = NULL, peaks.split = NULL, peaks.qscore = FALSE,
   peaks.dir = NULL, peaks.ext = NULL, qscore.ext = NULL,
   tn5.fwd = NULL, tn5.rev = NULL, frags = FALSE, chrom.sizes = NULL,
-  sc = FALSE, sc.tag = NULL, sc.min.frags = NULL, sc.dir = NULL,
-  sc.ext = NULL, threads = NULL, title = NULL, continue = FALSE,
-  verbose = 1, timeout = 0, env = character(), stderr.file = "",
+  frags.tn5 = NULL, frags.out = FALSE, frags.out.dir = NULL,
+  frags.out.ext = NULL, mapq.255 = FALSE, quant.frag = FALSE,
+  bedgraph.scale = NULL, bedgraph.rpm = FALSE, sc = FALSE,
+  sc.tag = NULL, sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL,
+  threads = NULL, title = NULL, continue = FALSE, verbose = 1,
+  timeout = 0, env = character(), stderr.file = "",
   bin = getOption("quaqc.bin"))
 }
 \arguments{
@@ -234,6 +237,31 @@ Ranger) instead of BAMs. Requires the development version of \code{quaqc}.}
 \item{chrom.sizes}{With \code{frags}, a file of sequence names and lengths (a
 FASTA index works too). Without it, lengths are taken from the largest
 fragment ends.}
+
+\item{frags.tn5}{With \code{frags}, a length 2 integer vector giving the Tn5 shift
+the fragments were made with (e.g. \code{c(4, 5)} for Cell Ranger), added back to
+fragment sizes. Requires the development version of \code{quaqc}.}
+
+\item{frags.out}{Logical, output a Cell Ranger-style fragments file of
+passing read pairs (see \code{\link[=read_fragments]{read_fragments()}}). Requires the development
+version of \code{quaqc}.}
+
+\item{frags.out.dir}{Directory in which to write fragments files if not
+that of the input.}
+
+\item{frags.out.ext}{Filename extension for fragments files.}
+
+\item{mapq.255}{Logical, treat a MAPQ of 255 as a score rather than as
+missing. Requires the development version of \code{quaqc}.}
+
+\item{quant.frag}{Logical, count fragments instead of reads with \code{quant}.
+Requires the development version of \code{quaqc}.}
+
+\item{bedgraph.scale}{Numeric, multiply bedGraph values by this factor.
+Requires the development version of \code{quaqc}.}
+
+\item{bedgraph.rpm}{Logical, scale bedGraph values to reads per million
+passing nuclear reads. Requires the development version of \code{quaqc}.}
 
 \item{sc}{Logical, write a per-barcode QC table for single-cell data (see
 \code{\link[=read_barcodes]{read_barcodes()}}). Requires the development version of \code{quaqc}.}

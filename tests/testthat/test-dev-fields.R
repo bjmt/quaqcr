@@ -61,3 +61,16 @@ test_that("output paths drop BAM/CRAM and fragments file suffixes", {
   expect_equal(quaqcr:::quaqc_output_path("d/fragments.tsv.gz", NULL, ".barcodes.tsv.gz"),
     file.path("d", "fragments.barcodes.tsv.gz"))
 })
+
+test_that("read_fragments reads a --frags-out file", {
+  dir <- tempfile()
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE))
+  con <- gzfile(file.path(dir, "reads.fragments.tsv.gz"), "w")
+  writeLines(c("Chr1\t10\t150\tAAAC-1\t2", "Chr1\t20\t90\tAAAG-1\t1"), con)
+  close(con)
+  fr <- read_fragments(FIXTURE_DEV$reports[[1]], dir = dir)
+  expect_equal(names(fr), c("chrom", "start", "end", "barcode", "count"))
+  expect_equal(fr$end - fr$start, c(140L, 70L))
+  expect_equal(fr$count, c(2L, 1L))
+})

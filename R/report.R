@@ -79,7 +79,8 @@ parse_quaqc <- function(json.text) {
     "depth_histogram_max", "tss_histogram_size", "tss_read_size",
     "bedGraph_qlen", "tn5_fwd", "tn5_rev", "threads_n",
     "peaks_extsize", "peaks_llocal", "peaks_qval", "peaks_gsize",
-    "peaks_min_len", "peaks_max_gap", "peaks_split", "sc_min_frags"
+    "peaks_min_len", "peaks_max_gap", "peaks_split", "sc_min_frags",
+    "frags_tn5_fwd", "frags_tn5_rev", "bedGraph_scale"
   )
   logi.keys <- c(
     "tss_tn5_shift", "use_secondary_alignments", "use_supplementary_alignments",
@@ -88,6 +89,7 @@ parse_quaqc <- function(json.text) {
     "quant_ins", "quant_tn5", "quant_pn",
     "no_quaqc_reports", "save_as_json", "save_filtered_bam",
     "omit_gc_stats", "omit_depth_stats", "call_peaks", "peaks_qscore", "sc", "frags",
+    "frags_out", "mapq_255", "quant_frag", "bedGraph_rpm",
     "fast_mode", "low_mem_mode", "lenient_mode", "strict_mode",
     "nfr_mode", "nbr_mode", "footprint_mode", "chip_mode",
     "quit_on_sample_error", "verbose", "very_verbose"

@@ -132,6 +132,23 @@
 #' Requires `quaqc` >= 1.7.
 #' @param frags Logical, read `bam.files` as fragments files (e.g. from Cell
 #' Ranger) instead of BAMs. Requires the development version of `quaqc`.
+#' @param frags.tn5 With `frags`, a length 2 integer vector giving the Tn5 shift
+#' the fragments were made with (e.g. `c(4, 5)` for Cell Ranger), added back to
+#' fragment sizes. Requires the development version of `quaqc`.
+#' @param frags.out Logical, output a Cell Ranger-style fragments file of
+#' passing read pairs (see [read_fragments()]). Requires the development
+#' version of `quaqc`.
+#' @param frags.out.dir Directory in which to write fragments files if not
+#' that of the input.
+#' @param frags.out.ext Filename extension for fragments files.
+#' @param mapq.255 Logical, treat a MAPQ of 255 as a score rather than as
+#' missing. Requires the development version of `quaqc`.
+#' @param quant.frag Logical, count fragments instead of reads with `quant`.
+#' Requires the development version of `quaqc`.
+#' @param bedgraph.scale Numeric, multiply bedGraph values by this factor.
+#' Requires the development version of `quaqc`.
+#' @param bedgraph.rpm Logical, scale bedGraph values to reads per million
+#' passing nuclear reads. Requires the development version of `quaqc`.
 #' @param chrom.sizes With `frags`, a file of sequence names and lengths (a
 #' FASTA index works too). Without it, lengths are taken from the largest
 #' fragment ends.
@@ -199,7 +216,9 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   peaks.max.gap = NULL, peaks.split = NULL, peaks.qscore = FALSE,
   peaks.dir = NULL, peaks.ext = NULL, qscore.ext = NULL,
   tn5.fwd = NULL, tn5.rev = NULL,
-  frags = FALSE, chrom.sizes = NULL,
+  frags = FALSE, chrom.sizes = NULL, frags.tn5 = NULL,
+  frags.out = FALSE, frags.out.dir = NULL, frags.out.ext = NULL,
+  mapq.255 = FALSE, quant.frag = FALSE, bedgraph.scale = NULL, bedgraph.rpm = FALSE,
   sc = FALSE, sc.tag = NULL, sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL,
   threads = NULL, title = NULL, continue = FALSE,
   verbose = 1, timeout = 0, env = character(), stderr.file = "",
@@ -372,6 +391,16 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   if (!is.null(tn5.fwd)) args <- c("--tn5-fwd", as.integer(tn5.fwd)[1], args)
   if (!is.null(tn5.rev)) args <- c("--tn5-rev", as.integer(tn5.rev)[1], args)
   if (frags) args <- c("--frags", args)
+  if (!is.null(frags.tn5)) {
+    if (length(frags.tn5) != 2) stop("'frags.tn5' must be of length 2")
+    args <- c("--frags-tn5", paste(as.integer(frags.tn5), collapse = ","), args)
+  }
+  if (frags.out) args <- c("--frags-out", args)
+  if (!is.null(frags.out.dir)) args <- c("--frags-out-dir", normalizePath(path.expand(frags.out.dir), mustWork = TRUE)[1], args)
+  if (!is.null(frags.out.ext)) args <- c("--frags-out-ext", frags.out.ext[1], args)
+  if (mapq.255) args <- c("--mapq-255", args)
+  if (quant.frag) args <- c("--quant-frag", args)
+  if (bedgraph.rpm) args <- c("--bedGraph-rpm", args)
   if (!is.null(chrom.sizes)) args <- c("--chrom-sizes", normalizePath(path.expand(chrom.sizes), mustWork = TRUE)[1], args)
   if (sc) args <- c("--sc", args)
   if (!is.null(sc.tag)) args <- c("--sc-tag", as.character(sc.tag)[1], args)
@@ -386,6 +415,7 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   if (!is.null(peaks.qval)) args <- c("--peaks-qval", fmtnum(peaks.qval), args)
   if (!is.null(peaks.gsize)) args <- c("--peaks-gsize", fmtnum(peaks.gsize), args)
   if (!is.null(peaks.split)) args <- c("--peaks-split", fmtnum(peaks.split), args)
+  if (!is.null(bedgraph.scale)) args <- c("--bedGraph-scale", fmtnum(bedgraph.scale), args)
 
   # Program args
 

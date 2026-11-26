@@ -43,6 +43,9 @@
 #'   \code{score}, \code{strand}, \code{signalValue}, \code{pValue},
 #'   \code{qValue}, \code{peak}).
 #' * `read_quant`: read directly from the TSV header.
+#' * `read_fragments`: the fragments file from \code{quaqc --frags-out}, with
+#'   columns \code{chrom}, \code{start}, \code{end}, \code{barcode} and
+#'   \code{count}. Requires the development version of \code{quaqc}.
 #' * `read_barcodes`: the per-barcode table from \code{quaqc --sc}, read
 #'   directly from its header. Rows are sorted by fragment count, so
 #'   \code{seq_len(nrow(x))} gives each barcode's rank (e.g. for a
@@ -184,6 +187,19 @@ read_qscore <- function(report, dir = NULL, ext = ".qscore.bedGraph.gz",
     as.data.frame(df)
   }
   read_quaqc_outputs(report, dir, ext, reader_fn, "qscore bedGraph")
+}
+
+#' @rdname read_quaqc_output
+#' @export
+read_fragments <- function(report, dir = NULL, ext = ".fragments.tsv.gz",
+  reader = utils::read.table) {
+  reader_fn <- function(path, r) {
+    df <- reader(path, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
+      comment.char = "#", col.names = c("chrom", "start", "end", "barcode", "count"),
+      colClasses = c("character", "integer", "integer", "character", "integer"))
+    as.data.frame(df)
+  }
+  read_quaqc_outputs(report, dir, ext, reader_fn, "fragments")
 }
 
 #' @rdname read_quaqc_output
