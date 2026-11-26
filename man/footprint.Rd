@@ -13,8 +13,9 @@ footprint(target.motifs, bam.files, bkg.motifs = NULL, normalize = c("bkg",
 target motif positions, or (2) a \code{GRanges} object from the
 \pkg{GenomicRanges} package.}
 
-\item{bam.files}{Character vector of BAM file names. Must be coordinate
-sorted. If no index file can be found, \code{quaqc} will generate them.}
+\item{bam.files}{Character vector of BAM file names (or fragments files with
+\code{frags = TRUE}). Must be coordinate sorted. If no index file can be found
+for a BAM, \code{quaqc} will generate one.}
 
 \item{bkg.motifs}{Either (1) a filename of a BED file containing
 target motif positions, or (2) a \code{GRanges} object from the
