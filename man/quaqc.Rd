@@ -24,14 +24,16 @@ quaqc(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   peaks.qval = NULL, peaks.gsize = NULL, peaks.min.len = NULL,
   peaks.max.gap = NULL, peaks.split = NULL, peaks.qscore = FALSE,
   peaks.dir = NULL, peaks.ext = NULL, qscore.ext = NULL,
-  tn5.fwd = NULL, tn5.rev = NULL, sc = FALSE, sc.tag = NULL,
-  sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL, threads = NULL,
-  title = NULL, continue = FALSE, verbose = 1, timeout = 0,
-  env = character(), stderr.file = "", bin = getOption("quaqc.bin"))
+  tn5.fwd = NULL, tn5.rev = NULL, frags = FALSE, chrom.sizes = NULL,
+  sc = FALSE, sc.tag = NULL, sc.min.frags = NULL, sc.dir = NULL,
+  sc.ext = NULL, threads = NULL, title = NULL, continue = FALSE,
+  verbose = 1, timeout = 0, env = character(), stderr.file = "",
+  bin = getOption("quaqc.bin"))
 }
 \arguments{
-\item{bam.files}{Character vector of BAM file names. Must be coordinate
-sorted. If no index file can be found, \code{quaqc} will generate them.}
+\item{bam.files}{Character vector of BAM file names (or fragments files with
+\code{frags = TRUE}). Must be coordinate sorted. If no index file can be found
+for a BAM, \code{quaqc} will generate one.}
 
 \item{mitochondria}{Character vector of mitochondria names. Provide \code{""}
 to clear the defaults.}
@@ -225,6 +227,13 @@ track. Requires \code{quaqc} >= 1.7.}
 \item{tn5.rev}{Integer, override the global Tn5 shift for reverse reads
 (default 4 in \code{quaqc} >= 1.7; was effectively 5 in earlier versions).
 Requires \code{quaqc} >= 1.7.}
+
+\item{frags}{Logical, read \code{bam.files} as fragments files (e.g. from Cell
+Ranger) instead of BAMs. Requires the development version of \code{quaqc}.}
+
+\item{chrom.sizes}{With \code{frags}, a file of sequence names and lengths (a
+FASTA index works too). Without it, lengths are taken from the largest
+fragment ends.}
 
 \item{sc}{Logical, write a per-barcode QC table for single-cell data (see
 \code{\link[=read_barcodes]{read_barcodes()}}). Requires the development version of \code{quaqc}.}

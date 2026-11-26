@@ -68,9 +68,14 @@
 #' @name read_quaqc_output
 NULL
 
+# Sample basename without its BAM/CRAM or fragments file suffix, as in quaqc.
+sample_base <- function(sample) {
+  sub("\\.(bam|cram|tsv\\.gz|tsv\\.bgz|tsv)$", "", basename(sample), ignore.case = TRUE)
+}
+
 # Build the output path for a single sample.
 quaqc_output_path <- function(sample, dir, ext) {
-  base <- sub("\\.(bam|cram)$", "", basename(sample), ignore.case = TRUE)
+  base <- sample_base(sample)
   d <- if (is.null(dir)) dirname(sample) else dir
   if (!nzchar(d)) d <- "."
   file.path(d, paste0(base, ext))
@@ -113,7 +118,7 @@ read_quaqc_outputs <- function(report, dir, ext, reader_fn, label) {
     out[[i]] <- reader_fn(paths[i], reports[[i]])
   }
   names(out) <- vapply(reports,
-    function(r) sub("\\.(bam|cram)$", "", basename(r$sample), ignore.case = TRUE),
+    function(r) sample_base(r$sample),
     character(1))
   out
 }

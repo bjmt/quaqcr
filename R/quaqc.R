@@ -6,8 +6,9 @@
 #' description of the command parameters, as well as to see default values,
 #' call `quaqc()` without any arguments.
 #'
-#' @param bam.files Character vector of BAM file names. Must be coordinate
-#' sorted. If no index file can be found, `quaqc` will generate them.
+#' @param bam.files Character vector of BAM file names (or fragments files with
+#' `frags = TRUE`). Must be coordinate sorted. If no index file can be found
+#' for a BAM, `quaqc` will generate one.
 #' @param mitochondria Character vector of mitochondria names. Provide `""`
 #' to clear the defaults.
 #' @param plastids Character vector of plastid names. Provide `""` to clear
@@ -129,6 +130,11 @@
 #' @param tn5.rev Integer, override the global Tn5 shift for reverse reads
 #' (default 4 in `quaqc` >= 1.7; was effectively 5 in earlier versions).
 #' Requires `quaqc` >= 1.7.
+#' @param frags Logical, read `bam.files` as fragments files (e.g. from Cell
+#' Ranger) instead of BAMs. Requires the development version of `quaqc`.
+#' @param chrom.sizes With `frags`, a file of sequence names and lengths (a
+#' FASTA index works too). Without it, lengths are taken from the largest
+#' fragment ends.
 #' @param sc Logical, write a per-barcode QC table for single-cell data (see
 #' [read_barcodes()]). Requires the development version of `quaqc`.
 #' @param sc.tag Character, the tag holding the cell barcode (default `"CB"`).
@@ -193,6 +199,7 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   peaks.max.gap = NULL, peaks.split = NULL, peaks.qscore = FALSE,
   peaks.dir = NULL, peaks.ext = NULL, qscore.ext = NULL,
   tn5.fwd = NULL, tn5.rev = NULL,
+  frags = FALSE, chrom.sizes = NULL,
   sc = FALSE, sc.tag = NULL, sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL,
   threads = NULL, title = NULL, continue = FALSE,
   verbose = 1, timeout = 0, env = character(), stderr.file = "",
@@ -364,6 +371,8 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   if (!is.null(peaks.max.gap)) args <- c("--peaks-max-gap", as.integer(peaks.max.gap)[1], args)
   if (!is.null(tn5.fwd)) args <- c("--tn5-fwd", as.integer(tn5.fwd)[1], args)
   if (!is.null(tn5.rev)) args <- c("--tn5-rev", as.integer(tn5.rev)[1], args)
+  if (frags) args <- c("--frags", args)
+  if (!is.null(chrom.sizes)) args <- c("--chrom-sizes", normalizePath(path.expand(chrom.sizes), mustWork = TRUE)[1], args)
   if (sc) args <- c("--sc", args)
   if (!is.null(sc.tag)) args <- c("--sc-tag", as.character(sc.tag)[1], args)
   if (!is.null(sc.min.frags)) args <- c("--sc-min-frags", as.integer(sc.min.frags)[1], args)

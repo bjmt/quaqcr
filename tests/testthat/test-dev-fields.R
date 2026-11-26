@@ -52,3 +52,12 @@ test_that("print mentions the new slots when present", {
   expect_output(print(FIXTURE_DEV$reports[[1]]), "\\$barcodes")
   expect_output(print(FIXTURE_DEV$reports[[1]]), "\\$sequences")
 })
+
+test_that("output paths drop BAM/CRAM and fragments file suffixes", {
+  expect_equal(quaqcr:::sample_base("/a/b/S1.bam"), "S1")
+  expect_equal(quaqcr:::sample_base("S1.CRAM"), "S1")
+  expect_equal(quaqcr:::sample_base("x/fragments.tsv.gz"), "fragments")
+  expect_equal(quaqcr:::sample_base("f.tsv"), "f")
+  expect_equal(quaqcr:::quaqc_output_path("d/fragments.tsv.gz", NULL, ".barcodes.tsv.gz"),
+    file.path("d", "fragments.barcodes.tsv.gz"))
+})
