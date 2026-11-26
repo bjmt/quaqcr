@@ -6,6 +6,7 @@
 \alias{read_bed}
 \alias{read_narrowpeak}
 \alias{read_qscore}
+\alias{read_barcodes}
 \alias{read_quant}
 \title{Read quaqc output files associated with a report.}
 \usage{
@@ -18,6 +19,9 @@ read_narrowpeak(report, dir = NULL, ext = ".narrowPeak.gz",
   reader = utils::read.table)
 
 read_qscore(report, dir = NULL, ext = ".qscore.bedGraph.gz",
+  reader = utils::read.table)
+
+read_barcodes(report, dir = NULL, ext = ".barcodes.tsv.gz",
   reader = utils::read.table)
 
 read_quant(report, file, reader = utils::read.table)
@@ -72,6 +76,10 @@ the report.
 \code{score}, \code{strand}, \code{signalValue}, \code{pValue},
 \code{qValue}, \code{peak}).
 \item \code{read_quant}: read directly from the TSV header.
+\item \code{read_barcodes}: the per-barcode table from \code{quaqc --sc}, read
+directly from its header. Rows are sorted by fragment count, so
+\code{seq_len(nrow(x))} gives each barcode's rank (e.g. for a
+barcode-rank plot). Requires the development version of \code{quaqc}.
 }
 
 Reading the filtered BAM output (\code{--keep}) is not supported
@@ -85,6 +93,7 @@ if (nzchar(Sys.which("quaqc")) && file.exists(bam)) {
   bgs <- read_bedgraph(res)
   beds <- read_bed(res)
   peaks <- read_narrowpeak(res)
+  bcs <- read_barcodes(quaqc(bam, sc = TRUE))
 }
 }
 

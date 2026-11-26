@@ -5,7 +5,10 @@
 #' "melt" these individual sections into \code{data.frame} objects.
 #'
 #' @param report A \code{quaqc} object.
-#' @param section The \code{quaqc} object subsection to melt.
+#' @param section The \code{quaqc} object subsection to melt. The
+#' \code{"complexity"}, \code{"nucleosome"} and \code{"sequences"} sections
+#' require reports from the development version of \code{quaqc} (1.7-dev),
+#' and are \code{NA} (or empty, for \code{"sequences"}) for older ones.
 #' @param use.basename Whether to use the [base::basename()] function
 #' on the sample names.
 #' @param normalize.tss How to normalize the TSS pileup. "no": Keep
@@ -32,7 +35,7 @@
 melt_reports <- function(report, section = c("bam_stats",
     "overview_unfilt", "overview_filt", "nucl_stats", "nucl_addn",
     "peak_stats", "tss_stats", "tss_pileup", "aln_hist", "frag_hist", "gc_hist",
-    "depth_hist", "genome"),
+    "depth_hist", "genome", "complexity", "nucleosome", "sequences"),
   use.basename = FALSE, normalize.tss = c("no", "bkg", "rpm"),
   normalize.hist = c("no", "proportion", "max")) {
 
@@ -63,7 +66,10 @@ melt_reports <- function(report, section = c("bam_stats",
     "frag_hist" = get_frag_hist(reports, sample.names, normalize.hist),
     "gc_hist" = get_gc_hist(reports, sample.names, normalize.hist),
     "depth_hist" = get_depth_hist(reports, sample.names, normalize.hist),
-    "genome" = get_genome(reports, sample.names)
+    "genome" = get_genome(reports, sample.names),
+    "complexity" = get_complexity(reports, sample.names),
+    "nucleosome" = get_nucleosome(reports, sample.names),
+    "sequences" = get_sequences(reports, sample.names)
   )
 
   out$Sample <- as.character(out$Sample)
@@ -331,3 +337,45 @@ get_genome <- function(r, sn) {
   o
 }
 
+get_complexity <- function(r, sn) {
+  o <- data.frame(row.names = NULL, Sample = sn, Fragments = NA_real_,
+    Distinct = NA_real_, NRF = NA_real_, PBC1 = NA_real_, PBC2 = NA_real_)
+  for (i in seq_along(r)) {
+    cx <- r[[i]]$filtered$nuclear$complexity
+    if (!is.null(cx)) o[i, -1] <- unname(cx)
+  }
+  o
+}
+
+get_nucleosome <- function(r, sn) {
+  o <- data.frame(row.names = NULL, Sample = sn, NFR = NA_real_,
+    MonoNuc = NA_real_, DiNuc = NA_real_, TriNuc = NA_real_,
+    MonoNFRRatio = NA_real_)
+  for (i in seq_along(r)) {
+    nuc <- r[[i]]$filtered$nuclear$nucleosome
+    if (!is.null(nuc)) o[i, -1] <- unname(nuc)
+  }
+  o
+}
+
+get_sequences <- function(r, sn) {
+  cols <- c(name = "Sequence", type = "Type", size = "Size",
+    effective_size = "EffectiveSize", reads = "Reads",
+    blacklisted = "Blacklisted", duplicated = "Duplicated",
+    passing_filters = "PassingFilters",
+    fragments_passing_filters = "FragmentsPassingFilters",
+    coverage = "Coverage", read_depth_average = "ReadDepthAverage")
+  out <- lapply(seq_along(r), function(i) {
+    s <- r[[i]]$sequences
+    if (is.null(s)) return(NULL)
+    s <- s[, intersect(names(cols), names(s)), drop = FALSE]
+    names(s) <- cols[names(s)]
+    cbind(data.frame(Sample = sn[i], stringsAsFactors = FALSE), s)
+  })
+  out <- do.call(rbind, out)
+  if (is.null(out)) {
+    out <- data.frame(Sample = character(), stringsAsFactors = FALSE)
+  }
+  rownames(out) <- NULL
+  out
+}

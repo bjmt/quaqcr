@@ -43,6 +43,10 @@
 #'   \code{score}, \code{strand}, \code{signalValue}, \code{pValue},
 #'   \code{qValue}, \code{peak}).
 #' * `read_quant`: read directly from the TSV header.
+#' * `read_barcodes`: the per-barcode table from \code{quaqc --sc}, read
+#'   directly from its header. Rows are sorted by fragment count, so
+#'   \code{seq_len(nrow(x))} gives each barcode's rank (e.g. for a
+#'   barcode-rank plot). Requires the development version of \code{quaqc}.
 #'
 #' Reading the filtered BAM output (\code{--keep}) is not supported
 #' here; use a dedicated BAM-reading package such as \pkg{Rsamtools}.
@@ -55,6 +59,7 @@
 #'   bgs <- read_bedgraph(res)
 #'   beds <- read_bed(res)
 #'   peaks <- read_narrowpeak(res)
+#'   bcs <- read_barcodes(quaqc(bam, sc = TRUE))
 #' }
 #' }
 #'
@@ -174,6 +179,18 @@ read_qscore <- function(report, dir = NULL, ext = ".qscore.bedGraph.gz",
     as.data.frame(df)
   }
   read_quaqc_outputs(report, dir, ext, reader_fn, "qscore bedGraph")
+}
+
+#' @rdname read_quaqc_output
+#' @export
+read_barcodes <- function(report, dir = NULL, ext = ".barcodes.tsv.gz",
+  reader = utils::read.table) {
+  reader_fn <- function(path, r) {
+    df <- reader(path, sep = "\t", header = TRUE, stringsAsFactors = FALSE,
+      na.strings = "NA", comment.char = "")
+    as.data.frame(df)
+  }
+  read_quaqc_outputs(report, dir, ext, reader_fn, "barcode table")
 }
 
 #' @rdname read_quaqc_output

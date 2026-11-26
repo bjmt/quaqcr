@@ -77,19 +77,22 @@ parse_quaqc <- function(json.text) {
     "alignment_size_max", "fragment_size_min", "fragment_size_max",
     "alignment_histogram_max", "fragment_histogram_max",
     "depth_histogram_max", "tss_histogram_size", "tss_read_size",
-    "bedGraph_qlen", "tn5_fwd", "tn5_rev", "threads_n"
+    "bedGraph_qlen", "tn5_fwd", "tn5_rev", "threads_n",
+    "peaks_extsize", "peaks_llocal", "peaks_qval", "peaks_gsize",
+    "peaks_min_len", "peaks_max_gap", "peaks_split", "sc_min_frags"
   )
   logi.keys <- c(
     "tss_tn5_shift", "use_secondary_alignments", "use_supplementary_alignments",
     "use_improper_mates", "use_duplicates", "no_se", "use_dovetails", "use_all",
     "bedGraph", "bedGraph_tn5", "bed", "bed_ins", "bed_tn5",
     "quant_ins", "quant_tn5", "quant_pn",
-    "no_quaqc_reports", "save_as_json", "omit_gc_stats", "omit_depth_stats",
+    "no_quaqc_reports", "save_as_json", "save_filtered_bam",
+    "omit_gc_stats", "omit_depth_stats", "call_peaks", "peaks_qscore", "sc",
     "fast_mode", "low_mem_mode", "lenient_mode", "strict_mode",
     "nfr_mode", "nbr_mode", "footprint_mode", "chip_mode",
     "quit_on_sample_error", "verbose", "very_verbose"
   )
-  char.keys <- c("read_groups_tag", "quant")
+  char.keys <- c("read_groups_tag", "quant", "sc_tag")
   params.nume <- unlist(json$quaqc_params[intersect(nume.keys, names(json$quaqc_params))])
   params.logi <- unlist(json$quaqc_params[intersect(logi.keys, names(json$quaqc_params))])
   params.char <- unlist(json$quaqc_params[intersect(char.keys, names(json$quaqc_params))])
@@ -119,7 +122,9 @@ parse_single_report <- function(report, params.nume, params.logi, params.char = 
       params = list(integer = params.nume, boolean = params.logi, character = params.char),
       genome = NULL,
       unfiltered = NULL,
-      filtered = NULL
+      filtered = NULL,
+      sequences = NULL,
+      barcodes = NULL
     ), class = c("quaqc_report"))
   } else {
     sample <- report$sample
@@ -197,6 +202,20 @@ parse_single_report <- function(report, params.nume, params.logi, params.char = 
     peaks <- if (is.null(report$filtered_read_stats$nuclear$peaks)) NULL else {
       unlist(report$filtered_read_stats$nuclear$peaks)
     }
+    # Added in quaqc 1.7-dev; NULL for reports from older versions.
+    lc <- report$filtered_read_stats$nuclear$library_complexity
+    complexity <- if (is.null(lc)) NULL else {
+      get_nums(lc, c("fragments", "distinct", "nrf", "pbc1", "pbc2"))
+    }
+    fr <- report$filtered_read_stats$nuclear$fragment
+    nucleosome <- if (is.null(fr$nucleosome_free_fraction)) NULL else {
+      get_nums(fr, c("nucleosome_free_fraction", "mononucleosome_fraction",
+        "dinucleosome_fraction", "trinucleosome_fraction", "mono_to_nfr_ratio"))
+    }
+    sequences <- if (!length(report$sequences)) NULL else {
+      do.call(rbind, lapply(report$sequences,
+        function(s) data.frame(s, stringsAsFactors = FALSE)))
+    }
     tss <- if (is.null(report$filtered_read_stats$nuclear$tss)) NULL else {
       list(
         stats = unlist(report$filtered_read_stats$nuclear$tss[c("n", "tss_enrichment_score")]),
@@ -215,7 +234,8 @@ parse_single_report <- function(report, params.nume, params.logi, params.char = 
         gc = report$filtered_read_stats$nuclear$gc$pct_histogram,
         depth = report$filtered_read_stats$nuclear$depth$depths_histogram
       ),
-      peaks = peaks, tss = tss
+      peaks = peaks, tss = tss,
+      complexity = complexity, nucleosome = nucleosome
     )
     filtered <- list(
       overview = do.call(cbind, filtered),
@@ -224,7 +244,8 @@ parse_single_report <- function(report, params.nume, params.logi, params.char = 
     structure(list(sample = sample, success = TRUE,
       params = list(integer = params.nume, boolean = params.logi, character = params.char),
       genome = genome, unfiltered = unfiltered,
-      filtered = filtered), class = c("quaqc_report"))
+      filtered = filtered, sequences = sequences,
+      barcodes = report$barcodes), class = c("quaqc_report"))
   }
 }
 
@@ -313,6 +334,8 @@ print.quaqc_report <- function(x, ...) {
   println("$genome      -- Genome stats")
   println("$unfiltered  -- Pre-filter read stats")
   println("$filtered    -- Post-filter read stats")
+  if (!is.null(x$sequences)) println("$sequences   -- Per-sequence stats")
+  if (!is.null(x$barcodes))  println("$barcodes    -- Per-barcode table summary (see ?read_barcodes)")
   invisible(x)
 }
 
@@ -337,4 +360,9 @@ remove_fails <- function(x) {
 }
 
 nullToNA <- function(x, n = 1) if (is.null(x)) rep(NA, n) else x
+
+# Named numeric vector of fields in x, with NA for null or missing ones.
+get_nums <- function(x, keys) {
+  vapply(keys, function(k) as.numeric(nullToNA(x[[k]])), numeric(1))
+}
 

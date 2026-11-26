@@ -129,7 +129,17 @@
 #' @param tn5.rev Integer, override the global Tn5 shift for reverse reads
 #' (default 4 in `quaqc` >= 1.7; was effectively 5 in earlier versions).
 #' Requires `quaqc` >= 1.7.
-#' @param threads Integer, number of worker threads. Max one per sample.
+#' @param sc Logical, write a per-barcode QC table for single-cell data (see
+#' [read_barcodes()]). Requires the development version of `quaqc`.
+#' @param sc.tag Character, the tag holding the cell barcode (default `"CB"`).
+#' @param sc.min.frags Integer, minimum passing nuclear fragments for a barcode
+#' to be written (default 1).
+#' @param sc.dir Directory in which to write barcode tables if not that of
+#' the input.
+#' @param sc.ext Filename extension for barcode tables.
+#' @param threads Integer, number of threads. Max one per sample in `quaqc`
+#' <= 1.7; with the development version, extra threads are used for BAM
+#' decompression and output compression.
 #' @param title Assign a title to run.
 #' @param continue Logical, do not return an error and instead continue running
 #' if samples trigger program errors.
@@ -183,6 +193,7 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   peaks.max.gap = NULL, peaks.split = NULL, peaks.qscore = FALSE,
   peaks.dir = NULL, peaks.ext = NULL, qscore.ext = NULL,
   tn5.fwd = NULL, tn5.rev = NULL,
+  sc = FALSE, sc.tag = NULL, sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL,
   threads = NULL, title = NULL, continue = FALSE,
   verbose = 1, timeout = 0, env = character(), stderr.file = "",
   bin = getOption("quaqc.bin")) {
@@ -353,6 +364,11 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   if (!is.null(peaks.max.gap)) args <- c("--peaks-max-gap", as.integer(peaks.max.gap)[1], args)
   if (!is.null(tn5.fwd)) args <- c("--tn5-fwd", as.integer(tn5.fwd)[1], args)
   if (!is.null(tn5.rev)) args <- c("--tn5-rev", as.integer(tn5.rev)[1], args)
+  if (sc) args <- c("--sc", args)
+  if (!is.null(sc.tag)) args <- c("--sc-tag", as.character(sc.tag)[1], args)
+  if (!is.null(sc.min.frags)) args <- c("--sc-min-frags", as.integer(sc.min.frags)[1], args)
+  if (!is.null(sc.dir)) args <- c("--sc-dir", normalizePath(path.expand(sc.dir), mustWork = TRUE)[1], args)
+  if (!is.null(sc.ext)) args <- c("--sc-ext", sc.ext[1], args)
   if (!is.null(threads)) args <- c("--threads", as.integer(threads)[1], args)
 
   # Numeric args (floats; format to preserve scientific notation for e.g. 1.2e8)

@@ -6,14 +6,18 @@
 \usage{
 melt_reports(report, section = c("bam_stats", "overview_unfilt",
   "overview_filt", "nucl_stats", "nucl_addn", "peak_stats", "tss_stats",
-  "tss_pileup", "aln_hist", "frag_hist", "gc_hist", "depth_hist", "genome"),
-  use.basename = FALSE, normalize.tss = c("no", "bkg", "rpm"),
-  normalize.hist = c("no", "proportion", "max"))
+  "tss_pileup", "aln_hist", "frag_hist", "gc_hist", "depth_hist", "genome",
+  "complexity", "nucleosome", "sequences"), use.basename = FALSE,
+  normalize.tss = c("no", "bkg", "rpm"), normalize.hist = c("no",
+  "proportion", "max"))
 }
 \arguments{
 \item{report}{A \code{quaqc} object.}
 
-\item{section}{The \code{quaqc} object subsection to melt.}
+\item{section}{The \code{quaqc} object subsection to melt. The
+\code{"complexity"}, \code{"nucleosome"} and \code{"sequences"} sections
+require reports from the development version of \code{quaqc} (1.7-dev),
+and are \code{NA} (or empty, for \code{"sequences"}) for older ones.}
 
 \item{use.basename}{Whether to use the \code{\link[base:basename]{base::basename()}} function
 on the sample names.}

@@ -33,6 +33,11 @@ Released `quaqc` features:
 * `tn5.fwd`, `tn5.rev`: override the global Tn5 shift (default 4 each in
   `quaqc` >= 1.7). Applies to all `*.tn5` options.
 
+Development version of `quaqc` (1.7-dev):
+
+* `sc`, `sc.tag`, `sc.min.frags`, `sc.dir`, `sc.ext`: write a per-barcode QC
+  table for single-cell data.
+
 ## New output readers
 
 * `read_bedgraph()`, `read_bed()`, `read_narrowpeak()`, `read_qscore()`, and
@@ -44,6 +49,7 @@ Released `quaqc` features:
   `bed_ins` parameter. Failed samples are skipped and missing files emit a
   warning. Reading the filtered BAM output (`--keep`) is intentionally not
   supported -- use a dedicated BAM-reading package such as `Rsamtools`.
+* `read_barcodes()` reads the per-barcode table written with `sc = TRUE`.
 
 ## Parser updates
 
@@ -55,6 +61,14 @@ Released `quaqc` features:
 * `quaqc_report$params` gained a `character` slot for string-valued params
   (currently `read_groups_tag` and `quant`); the `integer` and `boolean` slots
   are unchanged.
+* Reports from the development version of `quaqc` are also parsed: library
+  complexity (`$filtered$nuclear$complexity`), nucleosome size classes
+  (`$filtered$nuclear$nucleosome`), per-sequence stats (`$sequences`) and the
+  per-barcode table summary (`$barcodes`), plus the peak calling and `--sc`
+  parameters and the renamed `save_filtered_bam`. These are `NULL` for older
+  reports.
+* New `melt_reports()` sections: `"complexity"`, `"nucleosome"` and
+  `"sequences"`.
 * `melt_reports(report, "peak_stats")` now includes a `Called` column
   reflecting the new `peaks$called` boolean emitted by `quaqc` when
   `--call-peaks` is supported (`NA` for older `quaqc` releases).

@@ -24,9 +24,10 @@ quaqc(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   peaks.qval = NULL, peaks.gsize = NULL, peaks.min.len = NULL,
   peaks.max.gap = NULL, peaks.split = NULL, peaks.qscore = FALSE,
   peaks.dir = NULL, peaks.ext = NULL, qscore.ext = NULL,
-  tn5.fwd = NULL, tn5.rev = NULL, threads = NULL, title = NULL,
-  continue = FALSE, verbose = 1, timeout = 0, env = character(),
-  stderr.file = "", bin = getOption("quaqc.bin"))
+  tn5.fwd = NULL, tn5.rev = NULL, sc = FALSE, sc.tag = NULL,
+  sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL, threads = NULL,
+  title = NULL, continue = FALSE, verbose = 1, timeout = 0,
+  env = character(), stderr.file = "", bin = getOption("quaqc.bin"))
 }
 \arguments{
 \item{bam.files}{Character vector of BAM file names. Must be coordinate
@@ -225,7 +226,22 @@ track. Requires \code{quaqc} >= 1.7.}
 (default 4 in \code{quaqc} >= 1.7; was effectively 5 in earlier versions).
 Requires \code{quaqc} >= 1.7.}
 
-\item{threads}{Integer, number of worker threads. Max one per sample.}
+\item{sc}{Logical, write a per-barcode QC table for single-cell data (see
+\code{\link[=read_barcodes]{read_barcodes()}}). Requires the development version of \code{quaqc}.}
+
+\item{sc.tag}{Character, the tag holding the cell barcode (default \code{"CB"}).}
+
+\item{sc.min.frags}{Integer, minimum passing nuclear fragments for a barcode
+to be written (default 1).}
+
+\item{sc.dir}{Directory in which to write barcode tables if not that of
+the input.}
+
+\item{sc.ext}{Filename extension for barcode tables.}
+
+\item{threads}{Integer, number of threads. Max one per sample in \code{quaqc}
+<= 1.7; with the development version, extra threads are used for BAM
+decompression and output compression.}
 
 \item{title}{Assign a title to run.}
 
