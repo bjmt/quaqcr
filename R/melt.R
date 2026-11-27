@@ -79,17 +79,20 @@ melt_reports <- function(report, section = c("bam_stats",
 
 }
 
-get_depth_hist <- function(r, sn, normhist) {
-  nRow <- sapply(r, function(x) length(x$filtered$nuclear$histograms$depth$x))
+# Stack one histogram across samples; samples without it give no rows.
+get_hist <- function(r, sn, normhist, hist, col) {
+  nRow <- vapply(r, function(x) length(x$filtered$nuclear$histograms[[hist]]$x), integer(1))
   o <- data.frame(row.names = NULL,
     Sample = rep(sn, times = nRow),
-    ReadDepth = NA,
-    Count = NA
+    X = rep(NA_real_, sum(nRow)),
+    Count = rep(NA_real_, sum(nRow))
   )
+  names(o)[2] <- col
   for (i in seq_along(r)) {
+    if (nRow[i] == 0) next
     i_i <- seq_len(nRow[i]) + sum(nRow[seq_len(i - 1)])
-    o$ReadDepth[i_i] <- r[[i]]$filtered$nuclear$histograms$depth$x
-    o$Count[i_i] <- r[[i]]$filtered$nuclear$histograms$depth$y
+    o[[col]][i_i] <- r[[i]]$filtered$nuclear$histograms[[hist]]$x
+    o$Count[i_i] <- r[[i]]$filtered$nuclear$histograms[[hist]]$y
     if (normhist == "proportion") {
       o$Count[i_i] <- o$Count[i_i] / sum(o$Count[i_i])
     } else if (normhist == "max") {
@@ -99,65 +102,10 @@ get_depth_hist <- function(r, sn, normhist) {
   o
 }
 
-get_gc_hist <- function(r, sn, normhist) {
-  nRow <- sapply(r, function(x) length(x$filtered$nuclear$histograms$gc$x))
-  o <- data.frame(row.names = NULL,
-    Sample = rep(sn, times = nRow),
-    GCPercent = NA,
-    Count = NA
-  )
-  for (i in seq_along(r)) {
-    i_i <- seq_len(nRow[i]) + sum(nRow[seq_len(i - 1)])
-    o$GCPercent[i_i] <- r[[i]]$filtered$nuclear$histograms$gc$x
-    o$Count[i_i] <- r[[i]]$filtered$nuclear$histograms$gc$y
-    if (normhist == "proportion") {
-      o$Count[i_i] <- o$Count[i_i] / sum(o$Count[i_i])
-    } else if (normhist == "max") {
-      o$Count[i_i] <- o$Count[i_i] / max(o$Count[i_i])
-    }
-  }
-  o
-}
-
-get_frag_hist <- function(r, sn, normhist) {
-  nRow <- sapply(r, function(x) length(x$filtered$nuclear$histograms$fragment$x))
-  o <- data.frame(row.names = NULL,
-    Sample = rep(sn, times = nRow),
-    FragSize = NA,
-    Count = NA
-  )
-  for (i in seq_along(r)) {
-    i_i <- seq_len(nRow[i]) + sum(nRow[seq_len(i - 1)])
-    o$FragSize[i_i] <- r[[i]]$filtered$nuclear$histograms$fragment$x
-    o$Count[i_i] <- r[[i]]$filtered$nuclear$histograms$fragment$y
-    if (normhist == "proportion") {
-      o$Count[i_i] <- o$Count[i_i] / sum(o$Count[i_i])
-    } else if (normhist == "max") {
-      o$Count[i_i] <- o$Count[i_i] / max(o$Count[i_i])
-    }
-  }
-  o
-}
-
-get_aln_hist <- function(r, sn, normhist) {
-  nRow <- sapply(r, function(x) length(x$filtered$nuclear$histograms$alignment$x))
-  o <- data.frame(row.names = NULL,
-    Sample = rep(sn, times = nRow),
-    AlnSize = NA,
-    Count = NA
-  )
-  for (i in seq_along(r)) {
-    i_i <- seq_len(nRow[i]) + sum(nRow[seq_len(i - 1)])
-    o$AlnSize[i_i] <- r[[i]]$filtered$nuclear$histograms$alignment$x
-    o$Count[i_i] <- r[[i]]$filtered$nuclear$histograms$alignment$y
-    if (normhist == "proportion") {
-      o$Count[i_i] <- o$Count[i_i] / sum(o$Count[i_i])
-    } else if (normhist == "max") {
-      o$Count[i_i] <- o$Count[i_i] / max(o$Count[i_i])
-    }
-  }
-  o
-}
+get_depth_hist <- function(r, sn, normhist) get_hist(r, sn, normhist, "depth", "ReadDepth")
+get_gc_hist <- function(r, sn, normhist) get_hist(r, sn, normhist, "gc", "GCPercent")
+get_frag_hist <- function(r, sn, normhist) get_hist(r, sn, normhist, "fragment", "FragSize")
+get_aln_hist <- function(r, sn, normhist) get_hist(r, sn, normhist, "alignment", "AlnSize")
 
 get_tss_pileup <- function(r, sn, normtss) {
   nRow <- sapply(r, function(x) length(x$filtered$nuclear$tss$pileup$x))

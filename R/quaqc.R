@@ -239,7 +239,7 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
 
   run_quaqc <- function(x) {
     res <- try(suppressWarnings(
-      system2(path.expand(bin), args = x, stdout = TRUE, stderr = stderr.file,
+      system2(path.expand(bin), args = shQuote(x), stdout = TRUE, stderr = stderr.file,
         env = env, timeout = timeout)), silent = TRUE)
     if (!is.null(attr(res, "status")) && attr(res, "status") > 0) {
       stop("quaqc encountered an error while running, see stderr")
@@ -263,12 +263,8 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
     if (is.character(peaks)) {
       args <- c("--peaks", normalizePath(path.expand(peaks), mustWork = TRUE)[1], args)
     } else if (is(peaks, "GRanges")) {
-      peaks <- as.data.frame(peaks)
-      peaks <- cbind(peaks$seqnames, peaks$start - 1L, peaks$end, ".", 1, peaks$strand)
-      peaks.tmp <- tempfile("peaks", fileext = ".bed")
+      peaks.tmp <- write_granges_bed(peaks, "peaks")
       on.exit(unlink(peaks.tmp), add = TRUE)
-      write.table(peaks, peaks.tmp, sep = "\t", row.names = FALSE, col.names = FALSE,
-        quote = FALSE)
       args <- c("--peaks", peaks.tmp, args)
     } else {
       stop("Expected a filename or GRanges object for peaks")
@@ -278,12 +274,8 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
     if (is.character(tss)) {
       args <- c("--tss", normalizePath(path.expand(tss), mustWork = TRUE)[1], args)
     } else if (is(tss, "GRanges")) {
-      tss <- as.data.frame(tss)
-      tss <- cbind(tss$seqnames, tss$start - 1L, tss$end, ".", 1, tss$strand)
-      tss.tmp <- tempfile("tss", fileext = ".bed")
+      tss.tmp <- write_granges_bed(tss, "tss")
       on.exit(unlink(tss.tmp), add = TRUE)
-      write.table(tss, tss.tmp, sep = "\t", row.names = FALSE, col.names = FALSE,
-        quote = FALSE)
       args <- c("--tss", tss.tmp, args)
     } else {
       stop("Expected a filename or GRanges object for tss")
@@ -293,12 +285,8 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
     if (is.character(target.list)) {
       args <- c("--target-list", normalizePath(path.expand(target.list), mustWork = TRUE)[1], args)
     } else if (is(target.list, "GRanges")) {
-      target.list <- as.data.frame(target.list)
-      target.list <- cbind(target.list$seqnames, target.list$start - 1L, target.list$end, ".", 1, target.list$strand)
-      target.list.tmp <- tempfile("target.list", fileext = ".bed")
+      target.list.tmp <- write_granges_bed(target.list, "target.list")
       on.exit(unlink(target.list.tmp), add = TRUE)
-      write.table(target.list, target.list.tmp, sep = "\t", row.names = FALSE, col.names = FALSE,
-        quote = FALSE)
       args <- c("--target-list", target.list.tmp, args)
     } else {
       stop("Expected a filename or GRanges object for target.list")
@@ -308,12 +296,8 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
     if (is.character(blacklist)) {
       args <- c("--blacklist", normalizePath(path.expand(blacklist), mustWork = TRUE)[1], args)
     } else if (is(blacklist, "GRanges")) {
-      blacklist <- as.data.frame(blacklist)
-      blacklist <- cbind(blacklist$seqnames, blacklist$start - 1L, blacklist$end, ".", 1, blacklist$strand)
-      blacklist.tmp <- tempfile("blacklist", fileext = ".bed")
+      blacklist.tmp <- write_granges_bed(blacklist, "blacklist")
       on.exit(unlink(blacklist.tmp), add = TRUE)
-      write.table(blacklist, blacklist.tmp, sep = "\t", row.names = FALSE, col.names = FALSE,
-        quote = FALSE)
       args <- c("--blacklist", blacklist.tmp, args)
     } else {
       stop("Expected a filename or GRanges object for blacklist")
@@ -355,8 +339,8 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
 
   # Character args
 
-  if (!is.null(mitochondria)) args <- c("--mitochondria", paste0(mitochondria, collapse = ","), args)
-  if (!is.null(plastids)) args <- c("--plastids", paste0(plastids, collapse = ","), args)
+  if (!is.null(mitochondria)) args <- c("--mitochondria", seq_list(mitochondria), args)
+  if (!is.null(plastids)) args <- c("--plastids", seq_list(plastids), args)
   if (!is.null(target.names)) args <- c("--target-names", paste0(target.names, collapse = ","), args)
   if (!is.null(rg.names)) args <- c("--rg-names", paste0(rg.names, collapse = ","), args)
   if (!is.null(rg.list)) args <- c("--rg-list", normalizePath(path.expand(rg.list), mustWork = TRUE)[1], args)
@@ -419,6 +403,8 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
     }
     if (length(sc.whitelist) == 1 && file.exists(path.expand(sc.whitelist))) {
       sc.whitelist <- normalizePath(path.expand(sc.whitelist))
+    } else if (length(sc.whitelist) == 1 && looks_like_path(sc.whitelist)) {
+      stop("'sc.whitelist' file not found: ", sc.whitelist)
     } else {
       wl.tmp <- tempfile("whitelist", fileext = ".txt")
       on.exit(unlink(wl.tmp), add = TRUE)
@@ -435,13 +421,12 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   if (!is.null(sc.ext)) args <- c("--sc-ext", sc.ext[1], args)
   if (!is.null(threads)) args <- c("--threads", as.integer(threads)[1], args)
 
-  # Numeric args (floats; format to preserve scientific notation for e.g. 1.2e8)
+  # Numeric args
 
-  fmtnum <- function(x) format(as.numeric(x)[1], scientific = FALSE, trim = TRUE)
-  if (!is.null(peaks.qval)) args <- c("--peaks-qval", fmtnum(peaks.qval), args)
-  if (!is.null(peaks.gsize)) args <- c("--peaks-gsize", fmtnum(peaks.gsize), args)
-  if (!is.null(peaks.split)) args <- c("--peaks-split", fmtnum(peaks.split), args)
-  if (!is.null(bedgraph.scale)) args <- c("--bedGraph-scale", fmtnum(bedgraph.scale), args)
+  if (!is.null(peaks.qval)) args <- c("--peaks-qval", fmt_num(peaks.qval, "peaks.qval"), args)
+  if (!is.null(peaks.gsize)) args <- c("--peaks-gsize", fmt_num(peaks.gsize, "peaks.gsize"), args)
+  if (!is.null(peaks.split)) args <- c("--peaks-split", fmt_num(peaks.split, "peaks.split"), args)
+  if (!is.null(bedgraph.scale)) args <- c("--bedGraph-scale", fmt_num(bedgraph.scale, "bedgraph.scale"), args)
 
   # Program args
 
@@ -462,6 +447,37 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
     invisible(NULL)
   }
 
+}
+
+# Write a GRanges to a temporary BED6 file and return its path.
+write_granges_bed <- function(x, prefix) {
+  x <- as.data.frame(x)
+  strand <- as.character(x$strand)
+  strand[strand == "*"] <- "."
+  bed <- data.frame(as.character(x$seqnames), as.integer(x$start) - 1L,
+    as.integer(x$end), ".", 0L, strand, stringsAsFactors = FALSE)
+  f <- tempfile(prefix, fileext = ".bed")
+  write.table(bed, f, sep = "\t", row.names = FALSE, col.names = FALSE,
+    quote = FALSE)
+  f
+}
+
+# Comma-join sequence names; quaqc takes " " (not "") to skip the defaults.
+seq_list <- function(x) {
+  x <- paste0(x, collapse = ",")
+  if (nzchar(x)) x else " "
+}
+
+# Format a float for quaqc, ignoring options(OutDec) and options(digits).
+fmt_num <- function(x, name) {
+  x <- as.numeric(x)[1]
+  if (!is.finite(x)) stop("'", name, "' must be a finite number")
+  sprintf("%.15g", x)
+}
+
+# Whether a single sc.whitelist string is a (missing) file rather than a barcode.
+looks_like_path <- function(x) {
+  grepl("[/\\\\]", x) || grepl("\\.(txt|tsv|csv|gz|bgz|list)$", x, ignore.case = TRUE)
 }
 
 # extfun <- function(PKG, FUN, env = parent.frame()) {

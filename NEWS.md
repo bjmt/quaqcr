@@ -68,8 +68,11 @@ Development version of `quaqc` (1.8-dev):
   and the various `*_mode` preset booleans. Missing keys (e.g. when parsing
   reports from older `quaqc` releases) are silently skipped.
 * `quaqc_report$params` gained a `character` slot for string-valued params
-  (currently `read_groups_tag` and `quant`); the `integer` and `boolean` slots
-  are unchanged.
+  (`read_groups_tag`, `sc_tag`, `chrom_sizes` and `sc_whitelist`), and the
+  `boolean` slot now also holds `quant`, `target_seqs`, `peak_bed`, `tss_bed`,
+  `target_list_bed`, `blacklist_bed` and `read_groups`. Params that are null
+  in the JSON (such as `peaks_gsize` when it was not set) are kept as `NA`
+  instead of being dropped.
 * Reports from the development version of `quaqc` are also parsed: library
   complexity (`$filtered$nuclear$complexity`), nucleosome size classes
   (`$filtered$nuclear$nucleosome`), per-sequence stats (`$sequences`) and the
@@ -88,6 +91,41 @@ Development version of `quaqc` (1.8-dev):
   shift is "+4/-4" in `quaqc` >= 1.7 (and the older "+4/-5" is unchanged in
   earlier `quaqc` versions). Doc updated to point at the new `tn5.fwd`/
   `tn5.rev` overrides.
+* `quaqc()`: `GRanges` inputs for `peaks`, `tss`, `target.list` and
+  `blacklist` were written to the temporary BED file with the integer codes of
+  the sequence names and strands instead of the names themselves, so ranges
+  ended up on the wrong sequences (or none) and minus strands were lost. TSS
+  enrichment, FRiP, target lists and blacklists given as `GRanges` were
+  therefore silently wrong; the BED now holds the real names, with `*`
+  written as `.`.
+* `quaqc()`: arguments are now shell-quoted before being passed to the
+  binary, so paths and titles with spaces or quotes work. This also fixes
+  `mitochondria = ""` and `plastids = ""`, which used to vanish from the
+  command line and make `quaqc` take the next flag (often `--no-output`) as
+  the list of names; an empty value is now sent as `" "`, which is what
+  `quaqc` expects to skip the defaults.
+* `quaqc()`: `peaks.qval`, `peaks.gsize`, `peaks.split` and `bedgraph.scale`
+  are now formatted with `sprintf()`, since `format()` followed
+  `options(OutDec)` and `options(digits)` and could send e.g. `"0,01"` (which
+  `quaqc` rejects, or reads as a truncated number) or a rounded value. Values
+  that are not finite numbers now give an error.
+* `quaqc()`: a single `sc.whitelist` string that looks like a file path but
+  does not exist now gives an error, instead of being used as a whitelist with
+  one barcode that silently drops every read.
+* `melt_reports()`: the `"aln_hist"`, `"frag_hist"`, `"gc_hist"` and
+  `"depth_hist"` sections no longer error when none of the reports has that
+  histogram (for instance `"gc_hist"` with `frags = TRUE` or `fast = TRUE`),
+  and return an empty `data.frame` instead.
+* `read_bed()`, `read_quant()` and the other output readers now turn off
+  `read.table()` comment and quote handling, so read names, peak names or
+  sample names containing `#` or quotes are read correctly. These arguments
+  are only passed to a custom `reader` that accepts them.
+* `parse_quaqc()`: the `quant` param is a boolean in the JSON but was stored
+  as the string `"FALSE"`/`"TRUE"` in the `character` slot; it is now in the
+  `boolean` slot.
+* The internal `identical_params()` compared params by position, so a param
+  missing from one report (such as a null `peaks_gsize`) shifted every later
+  comparison. It now compares by name.
 
 # quaqcr 1.0.4
 

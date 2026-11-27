@@ -74,3 +74,26 @@ test_that("read_fragments reads a --frags-out file", {
   expect_equal(fr$end - fr$start, c(140L, 70L))
   expect_equal(fr$count, c(2L, 1L))
 })
+
+test_that("readers keep '#' and quotes in names", {
+  dir <- tempfile()
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE))
+  con <- gzfile(file.path(dir, "SRR26098097.Chr4MtPt.bed.gz"), "w")
+  writeLines(c("Chr4\t10\t60\tHWI:6:73:941:1971#0/1\t42\t+",
+    "Chr4\t20\t70\tHWI:6:73:941:1972#0'q/2\t42\t-"), con)
+  close(con)
+  bed <- read_bed(FIXTURE$reports[[1]], dir = dir)
+  expect_equal(bed$name, c("HWI:6:73:941:1971#0/1", "HWI:6:73:941:1972#0'q/2"))
+  expect_equal(bed$strand, c("+", "-"))
+  qf <- file.path(dir, "quant.tsv")
+  writeLines(c("peak\tS#1.bam", "p'1#a\t3"), qf)
+  q <- read_quant(FIXTURE, qf)
+  expect_named(q, c("peak", "S#1.bam"))
+  expect_equal(q$peak, "p'1#a")
+  # Readers without these arguments still work.
+  rd <- function(file, sep, header, stringsAsFactors, col.names, colClasses)
+    utils::read.table(file, sep = sep, header = header, comment.char = "",
+      quote = "", col.names = col.names, colClasses = colClasses)
+  expect_equal(read_bed(FIXTURE$reports[[1]], dir = dir, reader = rd)$name, bed$name)
+})

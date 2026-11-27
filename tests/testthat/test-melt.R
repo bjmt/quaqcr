@@ -141,3 +141,25 @@ test_that("peak and TSS sections melt for reports without peaks or TSSs", {
   expect_true(is.na(melt_reports(r, "tss_stats")$TES))
   expect_equal(nrow(melt_reports(r, "tss_pileup")), 0)
 })
+
+test_that("histogram sections melt when no report has the histogram", {
+  r <- FIXTURE
+  r$reports <- list(r$reports[[1]], r$reports[[1]])
+  r$reports[[2]]$sample <- "second.bam"
+  sections <- c(aln_hist = "alignment", frag_hist = "fragment",
+    gc_hist = "gc", depth_hist = "depth")
+  cols <- c(aln_hist = "AlnSize", frag_hist = "FragSize",
+    gc_hist = "GCPercent", depth_hist = "ReadDepth")
+  for (s in names(sections)) {
+    none <- r
+    for (i in 1:2) none$reports[[i]]$filtered$nuclear$histograms[sections[[s]]] <- list(NULL)
+    out <- melt_reports(none, s, normalize.hist = "max")
+    expect_equal(nrow(out), 0)
+    expect_named(out, c("Sample", cols[[s]], "Count"))
+    mixed <- r
+    mixed$reports[[1]]$filtered$nuclear$histograms[sections[[s]]] <- list(NULL)
+    expect_silent(out <- melt_reports(mixed, s, normalize.hist = "max"))
+    expect_equal(unique(out$Sample), "second.bam")
+    expect_equal(max(out$Count), 1)
+  }
+})

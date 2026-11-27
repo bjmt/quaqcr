@@ -72,3 +72,17 @@ test_that("parse_quaqc_file round-trips through parse_quaqc", {
   expect_s3_class(result, "quaqc")
   expect_equal(result$metadata$samples, FIXTURE$metadata$samples)
 })
+
+test_that("boolean params such as quant are parsed as booleans", {
+  p <- FIXTURE_DEV$reports[[1]]$params
+  expect_false(p$boolean[["quant"]])
+  expect_false("quant" %in% names(p$character))
+  expect_true(p$boolean[["tss_bed"]])
+  expect_true(FIXTURE$reports[[1]]$params$boolean[["peak_bed"]])
+})
+
+test_that("null params are kept as NA", {
+  p <- FIXTURE_DEV$reports[[1]]$params
+  expect_true("peaks_gsize" %in% names(p$integer))
+  expect_true(is.na(p$integer[["peaks_gsize"]]))
+})

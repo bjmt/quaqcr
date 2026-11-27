@@ -51,3 +51,29 @@ test_that("remove_fails removes failed reports and updates sample count", {
   expect_equal(length(result$reports), 0)
   expect_equal(result$metadata$samples, 0)
 })
+
+test_that("identical_params compares params by name", {
+  f <- gzfile(system.file("extdata", "report-dev.json.gz", package = "quaqcr"), "rt")
+  j <- jsonlite::fromJSON(readLines(f), simplifyDataFrame = FALSE)
+  close(f)
+  x <- parse_quaqc(j)$reports[[1]]
+  j$quaqc_params$peaks_gsize <- 1e8
+  y <- parse_quaqc(j)$reports[[1]]
+  expect_equal(length(x$params$integer), length(y$params$integer))
+  msgs <- function(expr) {
+    out <- character()
+    withCallingHandlers(expr, message = function(m) {
+      out <<- c(out, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    })
+    out
+  }
+  expect_warning(m <- msgs(expect_false(quaqcr:::identical_params(x, y))), NA)
+  expect_equal(m, c("Found the following differences:\n",
+    "  peaks_gsize: x=NA y=1e+08\n"))
+  # A key present in only one report is reported, not misaligned.
+  y$params$integer <- y$params$integer[names(y$params$integer) != "tn5_fwd"]
+  y$params$integer[["peaks_gsize"]] <- NA
+  m <- msgs(expect_false(quaqcr:::identical_params(x, y)))
+  expect_equal(m[-1], "  tn5_fwd: x=4 y=(missing)\n")
+})

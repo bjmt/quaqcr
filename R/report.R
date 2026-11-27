@@ -102,12 +102,14 @@ parse_quaqc <- function(json.text) {
     "frags_out", "mapq_255", "quant_frag", "bedGraph_rpm", "bedGraph_rpm_peaks",
     "fast_mode", "low_mem_mode", "lenient_mode", "strict_mode",
     "nfr_mode", "nbr_mode", "footprint_mode", "chip_mode",
-    "quit_on_sample_error", "verbose", "very_verbose"
+    "quit_on_sample_error", "verbose", "very_verbose", "quant",
+    "target_seqs", "peak_bed", "tss_bed", "target_list_bed", "blacklist_bed",
+    "read_groups"
   )
-  char.keys <- c("read_groups_tag", "quant", "sc_tag", "chrom_sizes", "sc_whitelist")
-  params.nume <- unlist(json$quaqc_params[intersect(nume.keys, names(json$quaqc_params))])
-  params.logi <- unlist(json$quaqc_params[intersect(logi.keys, names(json$quaqc_params))])
-  params.char <- unlist(json$quaqc_params[intersect(char.keys, names(json$quaqc_params))])
+  char.keys <- c("read_groups_tag", "sc_tag", "chrom_sizes", "sc_whitelist")
+  params.nume <- get_params(json$quaqc_params, nume.keys)
+  params.logi <- get_params(json$quaqc_params, logi.keys)
+  params.char <- get_params(json$quaqc_params, char.keys)
   reports <- lapply(json$quaqc_reports,
     function(x) parse_single_report(x, params.nume, params.logi, params.char))
   structure(list(metadata = meta, reports = reports), class = "quaqc")
@@ -266,35 +268,35 @@ identical_params <- function(x, y) {
     stop("'x' and 'y' must be 'quaqc_report' objects")
   if (!validate_quaqc_report(x) || !validate_quaqc_report(y))
     warning("'quaqc_report' object(s) may be invalid", call. = FALSE, immediate. = TRUE)
-  x.char <- if (is.null(x$params$character)) character() else x$params$character
-  y.char <- if (is.null(y$params$character)) character() else y$params$character
-  same.char <- identical(x.char, y.char)
-  if (any(x$params$integer != y$params$integer) ||
-      any(x$params$boolean != y$params$boolean) ||
-      !same.char) {
-    int_i <- which(x$params$integer != y$params$integer)
-    int_b <- which(x$params$boolean != y$params$boolean)
-    int_c <- if (same.char) integer() else seq_along(union(names(x.char), names(y.char)))
-    if (length(int_i) + length(int_b) + length(int_c))
-      message("Found the following differences:")
-    for (i in int_i) {
-      message("  ", names(x$params$integer)[i], ": x=", x$params$integer[i], " y=", y$params$integer[i])
-    }
-    for (i in int_b) {
-      message("  ", names(x$params$boolean)[i], ": x=", x$params$boolean[i], " y=", y$params$boolean[i])
-    }
-    if (!same.char) {
-      char.names <- union(names(x.char), names(y.char))
-      for (n in char.names) {
-        xv <- if (is.null(x.char[[n]])) "(missing)" else x.char[[n]]
-        yv <- if (is.null(y.char[[n]])) "(missing)" else y.char[[n]]
-        if (!identical(xv, yv)) message("  ", n, ": x=", xv, " y=", yv)
-      }
-    }
+  d <- c(param_diffs(x$params$integer, y$params$integer),
+    param_diffs(x$params$boolean, y$params$boolean),
+    param_diffs(x$params$character, y$params$character))
+  if (length(d)) {
+    message("Found the following differences:")
+    for (i in d) message(i)
     FALSE
   } else {
     TRUE
   }
+}
+
+# Present params as a named vector; JSON nulls become NA so that they are kept.
+get_params <- function(p, keys) {
+  p <- p[intersect(keys, names(p))]
+  p[vapply(p, is.null, logical(1))] <- NA
+  unlist(p)
+}
+
+# Compare two named param vectors by name, NA-safe.
+param_diffs <- function(x, y) {
+  val <- function(v, n) if (n %in% names(v)) unname(v[[n]]) else "(missing)"
+  out <- character()
+  for (n in union(names(x), names(y))) {
+    xv <- val(x, n)
+    yv <- val(y, n)
+    if (!identical(xv, yv)) out <- c(out, paste0("  ", n, ": x=", xv, " y=", yv))
+  }
+  out
 }
 
 println <- function(...) cat(..., "\n", sep = "")

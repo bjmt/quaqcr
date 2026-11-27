@@ -45,7 +45,10 @@ suffix). The defaults match those of \code{quaqc}.}
 
 \item{reader}{Function used to read each file. The default
 \code{\link[utils:read.table]{utils::read.table()}} handles gzip and BGZF transparently. Replace
-with e.g. \code{data.table::fread} for large files.}
+with e.g. \code{data.table::fread} for large files. The
+\code{comment.char} and \code{quote} arguments (which turn off comment and
+quote handling, so that e.g. read names containing \code{"#"} are read
+intact) are only passed when \code{reader} has them as formal arguments.}
 
 \item{file}{Path to the quantification TSV produced by
 \code{quaqc --quant}. This file path is not stored in the JSON

@@ -20,7 +20,10 @@
 #' report, so it must be supplied explicitly.
 #' @param reader Function used to read each file. The default
 #' [utils::read.table()] handles gzip and BGZF transparently. Replace
-#' with e.g. \code{data.table::fread} for large files.
+#' with e.g. \code{data.table::fread} for large files. The
+#' \code{comment.char} and \code{quote} arguments (which turn off comment and
+#' quote handling, so that e.g. read names containing \code{"#"} are read
+#' intact) are only passed when \code{reader} has them as formal arguments.
 #'
 #' @return When \code{report} is a \code{quaqc} object, a named list of
 #' \code{data.frame}s (one per successful sample, named by the BAM
@@ -74,6 +77,13 @@ NULL
 # Sample basename without its BAM/CRAM or fragments file suffix, as in quaqc.
 sample_base <- function(sample) {
   sub("\\.(bam|cram|tsv\\.gz|tsv\\.bgz|tsv)$", "", basename(sample), ignore.case = TRUE)
+}
+
+# Options that stop read.table from treating '#' and quotes in names
+# specially, kept to those the reader accepts.
+reader_args <- function(reader, comment.char = "") {
+  a <- list(comment.char = comment.char, quote = "")
+  a[names(a) %in% names(formals(reader))]
 }
 
 # Build the output path for a single sample.
@@ -131,9 +141,11 @@ read_quaqc_outputs <- function(report, dir, ext, reader_fn, label) {
 read_bedgraph <- function(report, dir = NULL, ext = ".bedGraph.gz",
   reader = utils::read.table) {
   reader_fn <- function(path, r) {
-    df <- reader(path, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
+    df <- do.call(reader, c(list(path, sep = "\t", header = FALSE,
+      stringsAsFactors = FALSE,
       col.names = c("chrom", "start", "end", "value"),
-      colClasses = c("character", "integer", "integer", "numeric"))
+      colClasses = c("character", "integer", "integer", "numeric")),
+      reader_args(reader)))
     as.data.frame(df)
   }
   read_quaqc_outputs(report, dir, ext, reader_fn, "bedGraph")
@@ -147,14 +159,18 @@ read_bed <- function(report, dir = NULL, ext = ".bed.gz",
     ins <- isTRUE(unname(r$params$boolean["bed_ins"]) == TRUE) ||
            isTRUE(unname(r$params$boolean["bed_ins"]) == 1)
     if (ins) {
-      df <- reader(path, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
+      df <- do.call(reader, c(list(path, sep = "\t", header = FALSE,
+        stringsAsFactors = FALSE,
         col.names = c("chrom", "start", "end"),
-        colClasses = c("character", "integer", "integer"))
+        colClasses = c("character", "integer", "integer")),
+        reader_args(reader)))
     } else {
-      df <- reader(path, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
+      df <- do.call(reader, c(list(path, sep = "\t", header = FALSE,
+        stringsAsFactors = FALSE,
         col.names = c("chrom", "start", "end", "name", "score", "strand"),
         colClasses = c("character", "integer", "integer",
-          "character", "numeric", "character"))
+          "character", "numeric", "character")),
+        reader_args(reader)))
     }
     as.data.frame(df)
   }
@@ -166,11 +182,13 @@ read_bed <- function(report, dir = NULL, ext = ".bed.gz",
 read_narrowpeak <- function(report, dir = NULL, ext = ".narrowPeak.gz",
   reader = utils::read.table) {
   reader_fn <- function(path, r) {
-    df <- reader(path, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
+    df <- do.call(reader, c(list(path, sep = "\t", header = FALSE,
+      stringsAsFactors = FALSE,
       col.names = c("chrom", "start", "end", "name", "score", "strand",
         "signalValue", "pValue", "qValue", "peak"),
       colClasses = c("character", "integer", "integer", "character",
-        "numeric", "character", "numeric", "numeric", "numeric", "integer"))
+        "numeric", "character", "numeric", "numeric", "numeric", "integer")),
+      reader_args(reader)))
     as.data.frame(df)
   }
   read_quaqc_outputs(report, dir, ext, reader_fn, "narrowPeak")
@@ -181,9 +199,11 @@ read_narrowpeak <- function(report, dir = NULL, ext = ".narrowPeak.gz",
 read_qscore <- function(report, dir = NULL, ext = ".qscore.bedGraph.gz",
   reader = utils::read.table) {
   reader_fn <- function(path, r) {
-    df <- reader(path, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
+    df <- do.call(reader, c(list(path, sep = "\t", header = FALSE,
+      stringsAsFactors = FALSE,
       col.names = c("chrom", "start", "end", "qscore"),
-      colClasses = c("character", "integer", "integer", "numeric"))
+      colClasses = c("character", "integer", "integer", "numeric")),
+      reader_args(reader)))
     as.data.frame(df)
   }
   read_quaqc_outputs(report, dir, ext, reader_fn, "qscore bedGraph")
@@ -194,9 +214,11 @@ read_qscore <- function(report, dir = NULL, ext = ".qscore.bedGraph.gz",
 read_fragments <- function(report, dir = NULL, ext = ".fragments.tsv.gz",
   reader = utils::read.table) {
   reader_fn <- function(path, r) {
-    df <- reader(path, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
-      comment.char = "#", col.names = c("chrom", "start", "end", "barcode", "count"),
-      colClasses = c("character", "integer", "integer", "character", "integer"))
+    df <- do.call(reader, c(list(path, sep = "\t", header = FALSE,
+      stringsAsFactors = FALSE,
+      col.names = c("chrom", "start", "end", "barcode", "count"),
+      colClasses = c("character", "integer", "integer", "character", "integer")),
+      reader_args(reader, "#")))
     as.data.frame(df)
   }
   read_quaqc_outputs(report, dir, ext, reader_fn, "fragments")
@@ -207,8 +229,8 @@ read_fragments <- function(report, dir = NULL, ext = ".fragments.tsv.gz",
 read_barcodes <- function(report, dir = NULL, ext = ".barcodes.tsv.gz",
   reader = utils::read.table) {
   reader_fn <- function(path, r) {
-    df <- reader(path, sep = "\t", header = TRUE, stringsAsFactors = FALSE,
-      na.strings = "NA", comment.char = "")
+    df <- do.call(reader, c(list(path, sep = "\t", header = TRUE,
+      stringsAsFactors = FALSE, na.strings = "NA"), reader_args(reader)))
     as.data.frame(df)
   }
   read_quaqc_outputs(report, dir, ext, reader_fn, "barcode table")
@@ -224,7 +246,7 @@ read_quant <- function(report, file, reader = utils::read.table) {
   file <- as.character(file)[1]
   if (!file.exists(file))
     stop("Cannot find quant file at '", file, "'")
-  df <- reader(file, sep = "\t", header = TRUE, stringsAsFactors = FALSE,
-    check.names = FALSE)
+  df <- do.call(reader, c(list(file, sep = "\t", header = TRUE,
+    stringsAsFactors = FALSE, check.names = FALSE), reader_args(reader)))
   as.data.frame(df)
 }
