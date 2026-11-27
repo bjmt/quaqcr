@@ -8,6 +8,7 @@
 \alias{read_qscore}
 \alias{read_fragments}
 \alias{read_barcodes}
+\alias{read_summary}
 \alias{read_quant}
 \title{Read quaqc output files associated with a report.}
 \usage{
@@ -27,6 +28,8 @@ read_fragments(report, dir = NULL, ext = ".fragments.tsv.gz",
 
 read_barcodes(report, dir = NULL, ext = ".barcodes.tsv.gz",
   reader = utils::read.table)
+
+read_summary(file, reader = utils::read.table)
 
 read_quant(report, file, reader = utils::read.table)
 }
@@ -51,8 +54,9 @@ quote handling, so that e.g. read names containing \code{"#"} are read
 intact) are only passed when \code{reader} has them as formal arguments.}
 
 \item{file}{Path to the quantification TSV produced by
-\code{quaqc --quant}. This file path is not stored in the JSON
-report, so it must be supplied explicitly.}
+\code{quaqc --quant}, or for \code{read_summary} the table produced by
+\code{quaqc --summary}. These paths are not stored in the JSON report,
+so they must be supplied explicitly.}
 }
 \value{
 When \code{report} is a \code{quaqc} object, a named list of
@@ -83,6 +87,10 @@ the report.
 \code{score}, \code{strand}, \code{signalValue}, \code{pValue},
 \code{qValue}, \code{peak}).
 \item \code{read_quant}: read directly from the TSV header.
+\item \code{read_summary}: the table of headline metrics from \code{quaqc --summary},
+one row per sample, with its MultiQC header lines skipped and missing
+values as \code{NA}. It needs only the file. Requires the development
+version of \code{quaqc}.
 \item \code{read_fragments}: the fragments file from \code{quaqc --frags-out}, with
 columns \code{chrom}, \code{start}, \code{end}, \code{barcode} and
 \code{count}. Requires the development version of \code{quaqc}.

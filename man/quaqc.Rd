@@ -20,14 +20,14 @@ quaqc(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   bedgraph.dir = NULL, bedgraph.ext = NULL, bed = FALSE,
   bed.ins = FALSE, bed.tn5 = FALSE, bed.dir = NULL, bed.ext = NULL,
   quant = NULL, quant.ins = FALSE, quant.tn5 = FALSE, quant.pn = FALSE,
-  call.peaks = FALSE, peaks.extsize = NULL, peaks.llocal = NULL,
-  peaks.qval = NULL, peaks.gsize = NULL, peaks.min.len = NULL,
-  peaks.max.gap = NULL, peaks.split = NULL, peaks.qscore = FALSE,
-  peaks.dir = NULL, peaks.ext = NULL, qscore.ext = NULL,
-  tn5.fwd = NULL, tn5.rev = NULL, frags = FALSE, chrom.sizes = NULL,
-  frags.tn5 = NULL, frags.out = FALSE, frags.out.dir = NULL,
-  frags.out.ext = NULL, mapq.255 = FALSE, quant.frag = FALSE,
-  bedgraph.scale = NULL, bedgraph.rpm = FALSE,
+  summary = NULL, call.peaks = FALSE, peaks.extsize = NULL,
+  peaks.llocal = NULL, peaks.qval = NULL, peaks.gsize = NULL,
+  peaks.min.len = NULL, peaks.max.gap = NULL, peaks.split = NULL,
+  peaks.qscore = FALSE, peaks.dir = NULL, peaks.ext = NULL,
+  qscore.ext = NULL, tn5.fwd = NULL, tn5.rev = NULL, frags = FALSE,
+  chrom.sizes = NULL, frags.tn5 = NULL, frags.out = FALSE,
+  frags.out.dir = NULL, frags.out.ext = NULL, mapq.255 = FALSE,
+  quant.frag = FALSE, bedgraph.scale = NULL, bedgraph.rpm = FALSE,
   bedgraph.rpm.peaks = FALSE, bigwig = FALSE, bigwig.dir = NULL,
   bigwig.ext = NULL, sc = FALSE, sc.tag = NULL, sc.min.frags = NULL,
   sc.dir = NULL, sc.ext = NULL, sc.whitelist = NULL, threads = NULL,
@@ -190,6 +190,10 @@ shift. Requires \code{quaqc} >= 1.5.}
 
 \item{quant.pn}{Logical, use pretty (basename) sample names in the
 quantification TSV header. Requires \code{quaqc} >= 1.5.}
+
+\item{summary}{File path to write a table of headline metrics, one row
+per sample (see \code{\link[=read_summary]{read_summary()}}). Naming it e.g. \code{"quaqc_mqc.tsv"} makes
+MultiQC show it. Requires the development version of \code{quaqc}.}
 
 \item{call.peaks}{Logical, perform MACS3-style, no-control peak calling
 and write a per-sample \code{narrowPeak.gz} file. When \code{peaks} is not also

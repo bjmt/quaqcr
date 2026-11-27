@@ -16,8 +16,9 @@
 #' sample's basename (after stripping the \code{.bam}/\code{.cram}
 #' suffix). The defaults match those of \code{quaqc}.
 #' @param file Path to the quantification TSV produced by
-#' \code{quaqc --quant}. This file path is not stored in the JSON
-#' report, so it must be supplied explicitly.
+#' \code{quaqc --quant}, or for \code{read_summary} the table produced by
+#' \code{quaqc --summary}. These paths are not stored in the JSON report,
+#' so they must be supplied explicitly.
 #' @param reader Function used to read each file. The default
 #' [utils::read.table()] handles gzip and BGZF transparently. Replace
 #' with e.g. \code{data.table::fread} for large files. The
@@ -46,6 +47,10 @@
 #'   \code{score}, \code{strand}, \code{signalValue}, \code{pValue},
 #'   \code{qValue}, \code{peak}).
 #' * `read_quant`: read directly from the TSV header.
+#' * `read_summary`: the table of headline metrics from \code{quaqc --summary},
+#'   one row per sample, with its MultiQC header lines skipped and missing
+#'   values as \code{NA}. It needs only the file. Requires the development
+#'   version of \code{quaqc}.
 #' * `read_fragments`: the fragments file from \code{quaqc --frags-out}, with
 #'   columns \code{chrom}, \code{start}, \code{end}, \code{barcode} and
 #'   \code{count}. Requires the development version of \code{quaqc}.
@@ -234,6 +239,19 @@ read_barcodes <- function(report, dir = NULL, ext = ".barcodes.tsv.gz",
     as.data.frame(df)
   }
   read_quaqc_outputs(report, dir, ext, reader_fn, "barcode table")
+}
+
+#' @rdname read_quaqc_output
+#' @export
+read_summary <- function(file, reader = utils::read.table) {
+  if (missing(file) || is.null(file))
+    stop("'file' must be supplied")
+  file <- as.character(file)[1]
+  if (!file.exists(file))
+    stop("Cannot find summary file at '", file, "'")
+  df <- do.call(reader, c(list(file, sep = "\t", header = TRUE, na.strings = "NA",
+    stringsAsFactors = FALSE, check.names = FALSE), reader_args(reader, comment.char = "#")))
+  as.data.frame(df)
 }
 
 #' @rdname read_quaqc_output

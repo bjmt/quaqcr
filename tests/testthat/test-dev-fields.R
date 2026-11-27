@@ -97,3 +97,18 @@ test_that("readers keep '#' and quotes in names", {
       quote = "", col.names = col.names, colClasses = colClasses)
   expect_equal(read_bed(FIXTURE$reports[[1]], dir = dir, reader = rd)$name, bed$name)
 })
+
+test_that("read_summary skips the MultiQC header and reads NA values", {
+  f <- tempfile(fileext = "_mqc.tsv")
+  on.exit(unlink(f))
+  writeLines(c("# id: 'quaqc'", "# headers:", "#     frip:",
+    "sample\treads\tfrip\ttss_enrichment",
+    "a/s1.bam\t3116\t0.12505\t3.04564",
+    "b/bad.bam\tNA\tNA\tNA"), f)
+  s <- read_summary(f)
+  expect_equal(names(s), c("sample", "reads", "frip", "tss_enrichment"))
+  expect_equal(s$sample, c("a/s1.bam", "b/bad.bam"))
+  expect_equal(s$frip, c(0.12505, NA))
+  expect_type(s$reads, "integer")
+  expect_error(read_summary(tempfile()), "Cannot find summary file")
+})

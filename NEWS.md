@@ -48,6 +48,9 @@ Development version of `quaqc` (1.8-dev):
   `mapq.255`.
 * `bigwig`, `bigwig.dir`, `bigwig.ext`: write the read density track as a
   bigWig.
+* `summary`: write a table of headline metrics with one row per sample,
+  read with the new `read_summary()` (and shown by MultiQC when named e.g.
+  `quaqc_mqc.tsv`).
 
 ## New output readers
 

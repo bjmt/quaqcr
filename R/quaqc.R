@@ -94,6 +94,9 @@
 #' input BAM.
 #' @param bed.ext Filename extension for BED output files (plain text if not
 #' ending in ".gz" with the development version of `quaqc`).
+#' @param summary File path to write a table of headline metrics, one row
+#' per sample (see [read_summary()]). Naming it e.g. `"quaqc_mqc.tsv"` makes
+#' MultiQC show it. Requires the development version of `quaqc`.
 #' @param quant File path to write a TSV of per-peak read counts (rows: peaks,
 #' columns: samples). Requires `quaqc` >= 1.5. The peaks themselves are
 #' supplied via `peaks`.
@@ -225,7 +228,7 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   bedgraph.dir = NULL, bedgraph.ext = NULL,
   bed = FALSE, bed.ins = FALSE, bed.tn5 = FALSE,
   bed.dir = NULL, bed.ext = NULL,
-  quant = NULL, quant.ins = FALSE, quant.tn5 = FALSE, quant.pn = FALSE,
+  quant = NULL, quant.ins = FALSE, quant.tn5 = FALSE, quant.pn = FALSE, summary = NULL,
   call.peaks = FALSE, peaks.extsize = NULL, peaks.llocal = NULL,
   peaks.qval = NULL, peaks.gsize = NULL, peaks.min.len = NULL,
   peaks.max.gap = NULL, peaks.split = NULL, peaks.qscore = FALSE,
@@ -360,6 +363,7 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   if (!is.null(bed.dir)) args <- c("--bed-dir", normalizePath(path.expand(bed.dir), mustWork = TRUE)[1], args)
   if (!is.null(bed.ext)) args <- c("--bed-ext", bed.ext[1], args)
   if (!is.null(quant)) args <- c("--quant", path.expand(as.character(quant)[1]), args)
+  if (!is.null(summary)) args <- c("--summary", path.expand(as.character(summary)[1]), args)
   if (!is.null(peaks.dir)) args <- c("--peaks-dir", normalizePath(path.expand(peaks.dir), mustWork = TRUE)[1], args)
   if (!is.null(peaks.ext)) args <- c("--peaks-ext", peaks.ext[1], args)
   if (!is.null(qscore.ext)) args <- c("--qscore-ext", qscore.ext[1], args)

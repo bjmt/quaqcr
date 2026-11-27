@@ -99,7 +99,7 @@ parse_quaqc <- function(json.text) {
     "quant_ins", "quant_tn5", "quant_pn",
     "no_quaqc_reports", "save_as_json", "save_filtered_bam",
     "omit_gc_stats", "omit_depth_stats", "call_peaks", "peaks_qscore", "sc", "frags",
-    "frags_out", "mapq_255", "quant_frag", "bedGraph_rpm", "bedGraph_rpm_peaks", "bigWig",
+    "frags_out", "mapq_255", "quant_frag", "bedGraph_rpm", "bedGraph_rpm_peaks", "bigWig", "summary",
     "fast_mode", "low_mem_mode", "lenient_mode", "strict_mode",
     "nfr_mode", "nbr_mode", "footprint_mode", "chip_mode",
     "quit_on_sample_error", "verbose", "very_verbose", "quant",
