@@ -46,6 +46,8 @@ Development version of `quaqc` (1.8-dev):
   a BAM, read with the new `read_fragments()`.
 * `bedgraph.scale`, `bedgraph.rpm`, `bedgraph.rpm.peaks`, `quant.frag` and
   `mapq.255`.
+* `bigwig`, `bigwig.dir`, `bigwig.ext`: write the read density track as a
+  bigWig.
 
 ## New output readers
 

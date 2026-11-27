@@ -152,6 +152,12 @@
 #' Requires the development version of `quaqc`.
 #' @param bedgraph.rpm Logical, scale bedGraph values to reads per million
 #' passing nuclear reads. Requires the development version of `quaqc`.
+#' @param bigwig Logical, output the read density track as a bigWig (with or
+#' without `bedgraph`, and with the same `bedgraph.*` options). Requires the
+#' development version of `quaqc`.
+#' @param bigwig.dir Directory in which to write bigWigs if not that of the
+#' input.
+#' @param bigwig.ext Filename extension for bigWigs (default `".bw"`).
 #' @param bedgraph.rpm.peaks Logical, as `bedgraph.rpm` but per million reads in
 #' `peaks`. Requires the development version of `quaqc`.
 #' @param chrom.sizes With `frags`, a file of sequence names and lengths (a
@@ -228,7 +234,7 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   frags = FALSE, chrom.sizes = NULL, frags.tn5 = NULL,
   frags.out = FALSE, frags.out.dir = NULL, frags.out.ext = NULL,
   mapq.255 = FALSE, quant.frag = FALSE, bedgraph.scale = NULL, bedgraph.rpm = FALSE,
-  bedgraph.rpm.peaks = FALSE,
+  bedgraph.rpm.peaks = FALSE, bigwig = FALSE, bigwig.dir = NULL, bigwig.ext = NULL,
   sc = FALSE, sc.tag = NULL, sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL,
   sc.whitelist = NULL,
   threads = NULL, title = NULL, continue = FALSE,
@@ -397,6 +403,9 @@ quaqc <- function(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   if (quant.frag) args <- c("--quant-frag", args)
   if (bedgraph.rpm) args <- c("--bedGraph-rpm", args)
   if (bedgraph.rpm.peaks) args <- c("--bedGraph-rpm-peaks", args)
+  if (bigwig) args <- c("--bigWig", args)
+  if (!is.null(bigwig.dir)) args <- c("--bigWig-dir", normalizePath(path.expand(bigwig.dir), mustWork = TRUE)[1], args)
+  if (!is.null(bigwig.ext)) args <- c("--bigWig-ext", bigwig.ext[1], args)
   if (!is.null(sc.whitelist)) {
     if (!is.character(sc.whitelist) || !length(sc.whitelist)) {
       stop("'sc.whitelist' must be a filename or a character vector of barcodes")

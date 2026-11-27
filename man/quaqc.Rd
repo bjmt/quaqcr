@@ -28,11 +28,11 @@ quaqc(bam.files, mitochondria = NULL, plastids = NULL, peaks = NULL,
   frags.tn5 = NULL, frags.out = FALSE, frags.out.dir = NULL,
   frags.out.ext = NULL, mapq.255 = FALSE, quant.frag = FALSE,
   bedgraph.scale = NULL, bedgraph.rpm = FALSE,
-  bedgraph.rpm.peaks = FALSE, sc = FALSE, sc.tag = NULL,
-  sc.min.frags = NULL, sc.dir = NULL, sc.ext = NULL,
-  sc.whitelist = NULL, threads = NULL, title = NULL, continue = FALSE,
-  verbose = 1, timeout = 0, env = character(), stderr.file = "",
-  bin = getOption("quaqc.bin"))
+  bedgraph.rpm.peaks = FALSE, bigwig = FALSE, bigwig.dir = NULL,
+  bigwig.ext = NULL, sc = FALSE, sc.tag = NULL, sc.min.frags = NULL,
+  sc.dir = NULL, sc.ext = NULL, sc.whitelist = NULL, threads = NULL,
+  title = NULL, continue = FALSE, verbose = 1, timeout = 0,
+  env = character(), stderr.file = "", bin = getOption("quaqc.bin"))
 }
 \arguments{
 \item{bam.files}{Character vector of BAM file names (or fragments files with
@@ -269,6 +269,15 @@ passing nuclear reads. Requires the development version of \code{quaqc}.}
 
 \item{bedgraph.rpm.peaks}{Logical, as \code{bedgraph.rpm} but per million reads in
 \code{peaks}. Requires the development version of \code{quaqc}.}
+
+\item{bigwig}{Logical, output the read density track as a bigWig (with or
+without \code{bedgraph}, and with the same \verb{bedgraph.*} options). Requires the
+development version of \code{quaqc}.}
+
+\item{bigwig.dir}{Directory in which to write bigWigs if not that of the
+input.}
+
+\item{bigwig.ext}{Filename extension for bigWigs (default \code{".bw"}).}
 
 \item{sc}{Logical, write a per-barcode QC table for single-cell data (see
 \code{\link[=read_barcodes]{read_barcodes()}}). Requires the development version of \code{quaqc}.}

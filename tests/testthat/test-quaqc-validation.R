@@ -141,3 +141,18 @@ test_that("a single sc.whitelist string that looks like a missing file errors", 
     json = NULL, verbose = 0, bin = stub$bin))
   expect_true("[--sc-whitelist]" %in% readLines(stub$log))
 })
+
+test_that("bigwig arguments reach quaqc", {
+  skip_on_os("windows")
+  stub <- make_stub()
+  d <- tempfile("bw")
+  dir.create(d)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  suppressMessages(quaqc("x.bam", bigwig = TRUE, bigwig.dir = d, bigwig.ext = ".bigWig",
+    json = NULL, verbose = 0, bin = stub$bin))
+  argv <- readLines(stub$log)
+  expect_true("[--bigWig]" %in% argv)
+  expect_equal(argv[which(argv == "[--bigWig-ext]") + 1], "[.bigWig]")
+  expect_equal(argv[which(argv == "[--bigWig-dir]") + 1], paste0("[", normalizePath(d), "]"))
+  expect_equal(argv[length(argv)], "[x.bam]")
+})
