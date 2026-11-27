@@ -17,6 +17,7 @@ reports and binaries from older `quaqc` releases. See NEWS.md for details.
   * ubuntu-latest, R release
   * ubuntu-latest, R oldrel-1, oldrel-2, oldrel-3, oldrel-4
   * ubuntu-latest, R 3.6.3 (the declared minimum)
+* win-builder, R devel
 
 ## R CMD check results
 
