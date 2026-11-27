@@ -78,7 +78,7 @@ melt_reports(report, "gc_hist", normalize.hist = "proportion")
 melt_reports(report, "tss_pileup", normalize.tss = "bkg")
 ```
 
-Reports from the development version of quaqc also include library
+Reports from quaqc 1.8 onwards also include library
 complexity (NRF, PBC1 and PBC2), the fractions of fragments in each
 nucleosome size class, and read counts per sequence:
 
@@ -105,7 +105,7 @@ and `ext` arguments if the files were written elsewhere.
 
 ### Single-cell data
 
-With the development version of quaqc, a per-barcode QC table can be
+With quaqc 1.8 onwards, a per-barcode QC table can be
 written for single-cell ATAC-seq, optionally limited to the barcodes
 called as cells (these must match the BAM exactly, including any "-1"
 suffix):

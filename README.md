@@ -65,9 +65,9 @@ melt_reports(report, "gc_hist", normalize.hist = "proportion")
 melt_reports(report, "tss_pileup", normalize.tss = "bkg")
 ```
 
-Reports from the development version of quaqc also include library
-complexity (NRF, PBC1 and PBC2), the fractions of fragments in each
-nucleosome size class, and read counts per sequence:
+Reports from quaqc 1.8 onwards also include library complexity (NRF,
+PBC1 and PBC2), the fractions of fragments in each nucleosome size
+class, and read counts per sequence:
 
 ``` r
 melt_reports(report, "complexity")
@@ -92,10 +92,9 @@ See `?read_quaqc_output` for the other readers (`read_bed()`,
 
 ### Single-cell data
 
-With the development version of quaqc, a per-barcode QC table can be
-written for single-cell ATAC-seq, optionally limited to the barcodes
-called as cells (these must match the BAM exactly, including any “-1”
-suffix):
+With quaqc 1.8 onwards, a per-barcode QC table can be written for
+single-cell ATAC-seq, optionally limited to the barcodes called as cells
+(these must match the BAM exactly, including any “-1” suffix):
 
 ``` r
 report <- quaqc("Sample.bam", peaks = "Peaks.bed", tss = "TSS.bed",
@@ -199,9 +198,9 @@ structure.
 
 ``` r
 report
-#> quaqc v1.8-dev
+#> quaqc v1.8
 #> Run title: ---
-#> Run date: 2026-11-26 15:55:08 GMT
+#> Run date: 2026-11-27 13:47:43 GMT
 #> Number of samples: 1
 #> Number of fails:   0
 #> Reports:
@@ -218,13 +217,13 @@ We can view the metadata available for the run:
 ``` r
 report$metadata
 #> $version
-#> [1] "1.8-dev"
+#> [1] "1.8"
 #> 
 #> $title
 #> [1] ""
 #> 
 #> $date
-#> [1] "2026-11-26 15:55:08 GMT"
+#> [1] "2026-11-27 13:47:43 GMT"
 #> 
 #> $args
 #> [1] "-v --json - --target-names 4,Mt,Pt --no-output --tss-tn5 --blacklist .../quaqcr/extdata/bl.bed.gz --tss .../quaqcr/extdata/tss.bed.gz --peaks .../quaqcr/extdata/peaks.bed.gz "

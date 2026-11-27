@@ -53,11 +53,11 @@
 #'   version of \code{quaqc}.
 #' * `read_fragments`: the fragments file from \code{quaqc --frags-out}, with
 #'   columns \code{chrom}, \code{start}, \code{end}, \code{barcode} and
-#'   \code{count}. Requires the development version of \code{quaqc}.
+#'   \code{count}. Requires \code{quaqc} >= 1.8.
 #' * `read_barcodes`: the per-barcode table from \code{quaqc --sc}, read
 #'   directly from its header. Rows are sorted by fragment count, so
 #'   \code{seq_len(nrow(x))} gives each barcode's rank (e.g. for a
-#'   barcode-rank plot). Requires the development version of \code{quaqc}.
+#'   barcode-rank plot). Requires \code{quaqc} >= 1.8.
 #'
 #' Reading the filtered BAM output (\code{--keep}) is not supported
 #' here; use a dedicated BAM-reading package such as \pkg{Rsamtools}.

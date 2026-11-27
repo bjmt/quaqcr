@@ -7,7 +7,7 @@
 #' @param report A \code{quaqc} object.
 #' @param section The \code{quaqc} object subsection to melt. The
 #' \code{"complexity"}, \code{"nucleosome"} and \code{"sequences"} sections
-#' require reports from the development version of \code{quaqc} (1.8-dev),
+#' require reports from \code{quaqc} >= 1.8,
 #' and are \code{NA} (or empty, for \code{"sequences"}) for older ones.
 #' @param use.basename Whether to use the [base::basename()] function
 #' on the sample names.

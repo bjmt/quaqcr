@@ -1,22 +1,10 @@
 ## Submission
 
-This is a resubmission of quaqcr addressing the reviewer feedback on version
-1.0.3:
-
-* Removed the redundant "in R" from the package title.
-* Expanded the acronyms in the Description field (ATAC-seq, NGS, ChIP-seq)
-  and added a reference to the methods paper in the form
-  `<doi:10.1093/bioinformatics/btae649>`.
-* Replaced the `cat()` call in `R/quaqc.R` that printed the program help
-  with a `message()` call, so the output can be suppressed via
-  `suppressMessages()`. All other console output in the package already
-  uses `message()` or is confined to S3 `print()` methods.
-* Replaced `\dontrun{}` with `\donttest{}` in the `footprint()` and
-  `pileup()` examples. Because both functions also require a user-supplied
-  BAM file that the package cannot bundle, the example body is guarded by
-  `if (nzchar(Sys.which("quaqc")) && file.exists(bam))` so that
-  `R CMD check --run-donttest` runs the example as a no-op and does not
-  error on machines without the binary or sample data.
+This is an update of quaqcr (1.0.4 to 1.1.0) adding support for the
+options and output of version 1.8 of the wrapped `quaqc` program: new
+`quaqc()` arguments, parsing of the new report fields, and readers for the
+files `quaqc` writes alongside its reports. It remains compatible with
+reports and binaries from older `quaqc` releases. See NEWS.md for details.
 
 ## Test environments
 
@@ -29,7 +17,6 @@ This is a resubmission of quaqcr addressing the reviewer feedback on version
   * ubuntu-latest, R release
   * ubuntu-latest, R oldrel-1, oldrel-2, oldrel-3, oldrel-4
   * ubuntu-latest, R 3.6.3 (the declared minimum)
-* win-builder (devel and release)
 
 ## R CMD check results
 

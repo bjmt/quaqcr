@@ -1,7 +1,7 @@
 # quaqcr 1.1.0
 
 `quaqcr` now wraps the full CLI surface of `quaqc` releases up to and
-including the current development version, while remaining compatible with
+including 1.8, while remaining compatible with
 every `quaqc` release back to 1.1. No minimum `quaqc` version is enforced;
 passing a flag to a `quaqc` binary that does not yet support it will cause
 `quaqc` itself to error.
@@ -33,7 +33,7 @@ Released `quaqc` features:
 * `tn5.fwd`, `tn5.rev`: override the global Tn5 shift (default 4 each in
   `quaqc` >= 1.7). Applies to all `*.tn5` options.
 
-Development version of `quaqc` (1.8-dev):
+`quaqc` >= 1.8 features:
 
 * `sc`, `sc.tag`, `sc.min.frags`, `sc.dir`, `sc.ext`: write a per-barcode QC
   table for single-cell data.
@@ -68,7 +68,7 @@ Development version of `quaqc` (1.8-dev):
 ## Parser updates
 
 * `parse_quaqc()` now extracts every `quaqc_params` key emitted by `quaqc`
-  releases 1.2-1.6 and the current development version, including the
+  releases 1.2-1.8, including the
   `--bedGraph`/`--bed`/`--quant`/`--rg-tag`/`--tn5-fwd`/`--tn5-rev` settings
   and the various `*_mode` preset booleans. Missing keys (e.g. when parsing
   reports from older `quaqc` releases) are silently skipped.
@@ -78,7 +78,7 @@ Development version of `quaqc` (1.8-dev):
   `target_list_bed`, `blacklist_bed` and `read_groups`. Params that are null
   in the JSON (such as `peaks_gsize` when it was not set) are kept as `NA`
   instead of being dropped.
-* Reports from the development version of `quaqc` are also parsed: library
+* Reports from `quaqc` >= 1.8 are also parsed: library
   complexity (`$filtered$nuclear$complexity`), nucleosome size classes
   (`$filtered$nuclear$nucleosome`), per-sequence stats (`$sequences`) and the
   per-barcode table summary (`$barcodes`), plus the peak calling and `--sc`

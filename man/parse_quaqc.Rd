@@ -34,9 +34,9 @@ multiple list slots, including:
 \item \verb{$genome}: Data about the genome taken from the BAM header.
 \item \verb{$unfiltered}: Basic stats about the total number of reads before filtering.
 \item \verb{$filtered}: Contains the majority of the data output by quaqc.
-\item \verb{$sequences}: Read counts per sequence (development version of quaqc).
+\item \verb{$sequences}: Read counts per sequence (quaqc >= 1.8).
 \item \verb{$barcodes}: A summary of the per-barcode table written with
-\code{quaqc --sc} (development version of quaqc).
+\code{quaqc --sc} (quaqc >= 1.8).
 }
 
 The \verb{$filtered} slot itself is broken down into several sub-lists:
@@ -49,9 +49,9 @@ The \verb{$filtered} slot itself is broken down into several sub-lists:
 \item \verb{$nuclear$peaks}: The number of peaks, the fraction of the effective genome covered by them, and the FRIP score.
 \item \verb{$nuclear$tss}: The read pileup around TSSs as well as the TSS enrichment score.
 \item \verb{$nuclear$complexity}: Library complexity (fragments, distinct fragments,
-NRF, PBC1 and PBC2; development version of quaqc).
+NRF, PBC1 and PBC2; quaqc >= 1.8).
 \item \verb{$nuclear$nucleosome}: The fractions of fragments in each nucleosome
-size class (development version of quaqc).
+size class (quaqc >= 1.8).
 }
 
 Slots that are not available for a report (e.g. from older versions of

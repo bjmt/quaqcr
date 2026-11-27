@@ -80,9 +80,8 @@
 #' offset (default +4/-4) for the bedGraph. Requires `quaqc` >= 1.2.
 #' @param bedgraph.dir Directory in which to write bedGraphs if not that of
 #' the input BAM.
-#' @param bedgraph.ext Filename extension for bedGraph output files. With the
-#' development version of `quaqc`, extensions not ending in ".gz" give plain
-#' text files.
+#' @param bedgraph.ext Filename extension for bedGraph output files. With `quaqc` >= 1.8,
+#' extensions not ending in ".gz" give plain text files.
 #' @param bed Logical, output a gzipped BED6 of passing reads per sample.
 #' Requires `quaqc` >= 1.4. As of `quaqc` >= 1.7 the file is BGZF, but still
 #' readable with `gzip -dc`/`zcat`.
@@ -93,10 +92,10 @@
 #' @param bed.dir Directory in which to write BED files if not that of the
 #' input BAM.
 #' @param bed.ext Filename extension for BED output files (plain text if not
-#' ending in ".gz" with the development version of `quaqc`).
+#' ending in ".gz" with `quaqc` >= 1.8).
 #' @param summary File path to write a table of headline metrics, one row
 #' per sample (see [read_summary()]). Naming it e.g. `"quaqc_mqc.tsv"` makes
-#' MultiQC show it. Requires the development version of `quaqc`.
+#' MultiQC show it. Requires `quaqc` >= 1.8.
 #' @param quant File path to write a TSV of per-peak read counts (rows: peaks,
 #' columns: samples). Requires `quaqc` >= 1.5. The peaks themselves are
 #' supplied via `peaks`.
@@ -137,10 +136,10 @@
 #' (default 4 in `quaqc` >= 1.7; was effectively 5 in earlier versions).
 #' Requires `quaqc` >= 1.7.
 #' @param frags Logical, read `bam.files` as fragments files (e.g. from Cell
-#' Ranger) instead of BAMs. Requires the development version of `quaqc`.
+#' Ranger) instead of BAMs. Requires `quaqc` >= 1.8.
 #' @param frags.tn5 With `frags`, a length 2 integer vector giving the Tn5 shift
 #' the fragments were made with (e.g. `c(4, 5)` for Cell Ranger), added back to
-#' fragment sizes. Requires the development version of `quaqc`.
+#' fragment sizes. Requires `quaqc` >= 1.8.
 #' @param frags.out Logical, output a Cell Ranger-style fragments file of
 #' passing read pairs (see [read_fragments()]). Requires the development
 #' version of `quaqc`.
@@ -148,26 +147,26 @@
 #' that of the input.
 #' @param frags.out.ext Filename extension for fragments files.
 #' @param mapq.255 Logical, treat a MAPQ of 255 as a score rather than as
-#' missing. Requires the development version of `quaqc`.
+#' missing. Requires `quaqc` >= 1.8.
 #' @param quant.frag Logical, count fragments instead of reads with `quant`.
-#' Requires the development version of `quaqc`.
+#' Requires `quaqc` >= 1.8.
 #' @param bedgraph.scale Numeric, multiply bedGraph values by this factor.
-#' Requires the development version of `quaqc`.
+#' Requires `quaqc` >= 1.8.
 #' @param bedgraph.rpm Logical, scale bedGraph values to reads per million
-#' passing nuclear reads. Requires the development version of `quaqc`.
+#' passing nuclear reads. Requires `quaqc` >= 1.8.
 #' @param bigwig Logical, output the read density track as a bigWig (with or
-#' without `bedgraph`, and with the same `bedgraph.*` options). Requires the
-#' development version of `quaqc`.
+#' without `bedgraph`, and with the same `bedgraph.*` options). Requires
+#' `quaqc` >= 1.8.
 #' @param bigwig.dir Directory in which to write bigWigs if not that of the
 #' input.
 #' @param bigwig.ext Filename extension for bigWigs (default `".bw"`).
 #' @param bedgraph.rpm.peaks Logical, as `bedgraph.rpm` but per million reads in
-#' `peaks`. Requires the development version of `quaqc`.
+#' `peaks`. Requires `quaqc` >= 1.8.
 #' @param chrom.sizes With `frags`, a file of sequence names and lengths (a
 #' FASTA index works too). Without it, lengths are taken from the largest
 #' fragment ends.
 #' @param sc Logical, write a per-barcode QC table for single-cell data (see
-#' [read_barcodes()]). Requires the development version of `quaqc`.
+#' [read_barcodes()]). Requires `quaqc` >= 1.8.
 #' @param sc.tag Character, the tag holding the cell barcode (default `"CB"`).
 #' @param sc.min.frags Integer, minimum passing nuclear fragments for a barcode
 #' to be written (default 1).
@@ -177,9 +176,9 @@
 #' @param sc.whitelist Only use reads with these barcodes (e.g. those called as
 #' cells), either a file with one barcode per line or a character vector of
 #' barcodes. Barcodes must match exactly, including any `"-1"` suffix.
-#' Requires the development version of `quaqc`.
+#' Requires `quaqc` >= 1.8.
 #' @param threads Integer, number of threads. Max one per sample in `quaqc`
-#' <= 1.7; with the development version, extra threads are used for BAM
+#' <= 1.7; with `quaqc` >= 1.8, extra threads are used for BAM
 #' decompression and output compression.
 #' @param title Assign a title to run.
 #' @param continue Logical, do not return an error and instead continue running

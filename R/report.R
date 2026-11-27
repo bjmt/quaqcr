@@ -22,9 +22,9 @@
 #' * `$genome`: Data about the genome taken from the BAM header.
 #' * `$unfiltered`: Basic stats about the total number of reads before filtering.
 #' * `$filtered`: Contains the majority of the data output by quaqc.
-#' * `$sequences`: Read counts per sequence (development version of quaqc).
+#' * `$sequences`: Read counts per sequence (quaqc >= 1.8).
 #' * `$barcodes`: A summary of the per-barcode table written with
-#'   `quaqc --sc` (development version of quaqc).
+#'   `quaqc --sc` (quaqc >= 1.8).
 #'
 #' The `$filtered` slot itself is broken down into several sub-lists:
 #'
@@ -36,9 +36,9 @@
 #' * `$nuclear$peaks`: The number of peaks, the fraction of the effective genome covered by them, and the FRIP score.
 #' * `$nuclear$tss`: The read pileup around TSSs as well as the TSS enrichment score.
 #' * `$nuclear$complexity`: Library complexity (fragments, distinct fragments,
-#'   NRF, PBC1 and PBC2; development version of quaqc).
+#'   NRF, PBC1 and PBC2; quaqc >= 1.8).
 #' * `$nuclear$nucleosome`: The fractions of fragments in each nucleosome
-#'   size class (development version of quaqc).
+#'   size class (quaqc >= 1.8).
 #'
 #' Slots that are not available for a report (e.g. from older versions of
 #' quaqc) are \code{NULL} or \code{NA}.
@@ -216,7 +216,7 @@ parse_single_report <- function(report, params.nume, params.logi, params.char = 
     peaks <- if (is.null(report$filtered_read_stats$nuclear$peaks)) NULL else {
       unlist(report$filtered_read_stats$nuclear$peaks)
     }
-    # Added in quaqc 1.8-dev; NULL for reports from older versions.
+    # Added in quaqc 1.8; NULL for reports from older versions.
     lc <- report$filtered_read_stats$nuclear$library_complexity
     complexity <- if (is.null(lc)) NULL else {
       get_nums(lc, c("fragments", "distinct", "nrf", "pbc1", "pbc2"))

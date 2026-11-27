@@ -158,9 +158,8 @@ offset (default +4/-4) for the bedGraph. Requires \code{quaqc} >= 1.2.}
 \item{bedgraph.dir}{Directory in which to write bedGraphs if not that of
 the input BAM.}
 
-\item{bedgraph.ext}{Filename extension for bedGraph output files. With the
-development version of \code{quaqc}, extensions not ending in ".gz" give plain
-text files.}
+\item{bedgraph.ext}{Filename extension for bedGraph output files. With \code{quaqc} >= 1.8,
+extensions not ending in ".gz" give plain text files.}
 
 \item{bed}{Logical, output a gzipped BED6 of passing reads per sample.
 Requires \code{quaqc} >= 1.4. As of \code{quaqc} >= 1.7 the file is BGZF, but still
@@ -176,7 +175,7 @@ of full-length alignments. Requires \code{quaqc} >= 1.4.}
 input BAM.}
 
 \item{bed.ext}{Filename extension for BED output files (plain text if not
-ending in ".gz" with the development version of \code{quaqc}).}
+ending in ".gz" with \code{quaqc} >= 1.8).}
 
 \item{quant}{File path to write a TSV of per-peak read counts (rows: peaks,
 columns: samples). Requires \code{quaqc} >= 1.5. The peaks themselves are
@@ -193,7 +192,7 @@ quantification TSV header. Requires \code{quaqc} >= 1.5.}
 
 \item{summary}{File path to write a table of headline metrics, one row
 per sample (see \code{\link[=read_summary]{read_summary()}}). Naming it e.g. \code{"quaqc_mqc.tsv"} makes
-MultiQC show it. Requires the development version of \code{quaqc}.}
+MultiQC show it. Requires \code{quaqc} >= 1.8.}
 
 \item{call.peaks}{Logical, perform MACS3-style, no-control peak calling
 and write a per-sample \code{narrowPeak.gz} file. When \code{peaks} is not also
@@ -240,7 +239,7 @@ track. Requires \code{quaqc} >= 1.7.}
 Requires \code{quaqc} >= 1.7.}
 
 \item{frags}{Logical, read \code{bam.files} as fragments files (e.g. from Cell
-Ranger) instead of BAMs. Requires the development version of \code{quaqc}.}
+Ranger) instead of BAMs. Requires \code{quaqc} >= 1.8.}
 
 \item{chrom.sizes}{With \code{frags}, a file of sequence names and lengths (a
 FASTA index works too). Without it, lengths are taken from the largest
@@ -248,7 +247,7 @@ fragment ends.}
 
 \item{frags.tn5}{With \code{frags}, a length 2 integer vector giving the Tn5 shift
 the fragments were made with (e.g. \code{c(4, 5)} for Cell Ranger), added back to
-fragment sizes. Requires the development version of \code{quaqc}.}
+fragment sizes. Requires \code{quaqc} >= 1.8.}
 
 \item{frags.out}{Logical, output a Cell Ranger-style fragments file of
 passing read pairs (see \code{\link[=read_fragments]{read_fragments()}}). Requires the development
@@ -260,23 +259,23 @@ that of the input.}
 \item{frags.out.ext}{Filename extension for fragments files.}
 
 \item{mapq.255}{Logical, treat a MAPQ of 255 as a score rather than as
-missing. Requires the development version of \code{quaqc}.}
+missing. Requires \code{quaqc} >= 1.8.}
 
 \item{quant.frag}{Logical, count fragments instead of reads with \code{quant}.
-Requires the development version of \code{quaqc}.}
+Requires \code{quaqc} >= 1.8.}
 
 \item{bedgraph.scale}{Numeric, multiply bedGraph values by this factor.
-Requires the development version of \code{quaqc}.}
+Requires \code{quaqc} >= 1.8.}
 
 \item{bedgraph.rpm}{Logical, scale bedGraph values to reads per million
-passing nuclear reads. Requires the development version of \code{quaqc}.}
+passing nuclear reads. Requires \code{quaqc} >= 1.8.}
 
 \item{bedgraph.rpm.peaks}{Logical, as \code{bedgraph.rpm} but per million reads in
-\code{peaks}. Requires the development version of \code{quaqc}.}
+\code{peaks}. Requires \code{quaqc} >= 1.8.}
 
 \item{bigwig}{Logical, output the read density track as a bigWig (with or
-without \code{bedgraph}, and with the same \verb{bedgraph.*} options). Requires the
-development version of \code{quaqc}.}
+without \code{bedgraph}, and with the same \verb{bedgraph.*} options). Requires
+\code{quaqc} >= 1.8.}
 
 \item{bigwig.dir}{Directory in which to write bigWigs if not that of the
 input.}
@@ -284,7 +283,7 @@ input.}
 \item{bigwig.ext}{Filename extension for bigWigs (default \code{".bw"}).}
 
 \item{sc}{Logical, write a per-barcode QC table for single-cell data (see
-\code{\link[=read_barcodes]{read_barcodes()}}). Requires the development version of \code{quaqc}.}
+\code{\link[=read_barcodes]{read_barcodes()}}). Requires \code{quaqc} >= 1.8.}
 
 \item{sc.tag}{Character, the tag holding the cell barcode (default \code{"CB"}).}
 
@@ -299,10 +298,10 @@ the input.}
 \item{sc.whitelist}{Only use reads with these barcodes (e.g. those called as
 cells), either a file with one barcode per line or a character vector of
 barcodes. Barcodes must match exactly, including any \code{"-1"} suffix.
-Requires the development version of \code{quaqc}.}
+Requires \code{quaqc} >= 1.8.}
 
 \item{threads}{Integer, number of threads. Max one per sample in \code{quaqc}
-<= 1.7; with the development version, extra threads are used for BAM
+<= 1.7; with \code{quaqc} >= 1.8, extra threads are used for BAM
 decompression and output compression.}
 
 \item{title}{Assign a title to run.}

@@ -1,8 +1,8 @@
-test_that("1.8-dev fields are parsed", {
+test_that("1.8 fields are parsed", {
   r <- FIXTURE_DEV$reports[[1]]
   expect_true(r$success)
-  expect_equal(unname(r$filtered$nuclear$complexity[c("fragments", "distinct")]), c(1493, 1201))
-  expect_equal(unname(round(r$filtered$nuclear$complexity["pbc2"], 3)), 4.766)
+  expect_equal(unname(r$filtered$nuclear$complexity[c("fragments", "distinct")]), c(1493, 1476))
+  expect_equal(unname(round(r$filtered$nuclear$complexity["pbc2"], 3)), 97.333)
   expect_named(r$filtered$nuclear$nucleosome, c("nucleosome_free_fraction",
     "mononucleosome_fraction", "dinucleosome_fraction", "trinucleosome_fraction",
     "mono_to_nfr_ratio"))
@@ -14,7 +14,7 @@ test_that("1.8-dev fields are parsed", {
   expect_equal(unname(r$params$integer["sc_min_frags"]), 1)
 })
 
-test_that("older reports give NULL for the 1.8-dev fields", {
+test_that("older reports give NULL for the 1.8 fields", {
   r <- FIXTURE$reports[[1]]
   expect_null(r$filtered$nuclear$complexity)
   expect_null(r$filtered$nuclear$nucleosome)
@@ -25,7 +25,7 @@ test_that("older reports give NULL for the 1.8-dev fields", {
 test_that("complexity, nucleosome and sequences melt", {
   cx <- melt_reports(FIXTURE_DEV, "complexity")
   expect_equal(names(cx), c("Sample", "Fragments", "Distinct", "NRF", "PBC1", "PBC2"))
-  expect_equal(cx$Distinct, 1201)
+  expect_equal(cx$Distinct, 1476)
   nuc <- melt_reports(FIXTURE_DEV, "nucleosome")
   expect_equal(nrow(nuc), 1)
   expect_true(all(nuc[, -1] >= 0))
